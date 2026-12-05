@@ -45,9 +45,9 @@ function getActiveKey(isPremium) {
   if (usage.lite < LIMITS.lite * THRESHOLD && process.env.GEMINI_LITE_KEY)
     return { type: 'lite', key: process.env.GEMINI_LITE_KEY, isGemini: true, model: 'gemini-3.5-flash-lite' };
   if (usage.groq1 < LIMITS.groq1 * THRESHOLD && process.env.GROQ_KEY_STORY_1)
-    return { type: 'groq1', key: process.env.GROQ_KEY_STORY_1, isGemini: false, model: 'llama-3.3-70b-versatile' };
+    return { type: 'groq1', key: process.env.GROQ_KEY_STORY_1, isGemini: false, model: 'openai/gpt-oss-120b' };
   if (usage.groq2 < LIMITS.groq2 * THRESHOLD && process.env.GROQ_KEY_STORY_2)
-    return { type: 'groq2', key: process.env.GROQ_KEY_STORY_2, isGemini: false, model: 'llama-3.3-70b-versatile' };
+    return { type: 'groq2', key: process.env.GROQ_KEY_STORY_2, isGemini: false, model: 'openai/gpt-oss-120b' };
   return { error: 'All API limits reached for today' };
 }
 
@@ -76,7 +76,7 @@ async function callGemini(key, model, systemPrompt, userPrompt, maxTokens) {
 async function callGroq(key, model, systemPrompt, userPrompt, maxTokens) {
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST', headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000),
-    body: JSON.stringify({ model, temperature: 0.9, max_tokens: maxTokens, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] }),
+    body: JSON.stringify({ model, temperature: 0.9, max_tokens: maxTokens + 800, reasoning_effort: 'low', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] }),
   });
   if (!response.ok) { const err = await response.json().catch(() => ({})); throw new Error(err?.error?.message || `Groq error: ${response.status}`); }
   const data = await response.json();
@@ -221,11 +221,11 @@ export async function POST(request) {
     console.error('[Generate Error]:', err.message);
     if (!isImageGen && process.env.GROQ_KEY_STORY_1) {
       try {
-        const fallbackText = await callGroq(process.env.GROQ_KEY_STORY_1, 'llama-3.3-70b-versatile', SYSTEM_PROMPT, prompt, maxTokens);
+        const fallbackText = await callGroq(process.env.GROQ_KEY_STORY_1, 'openai/gpt-oss-120b', SYSTEM_PROMPT, prompt, maxTokens);
         usage.groq1++;
         const { title, story } = extractTitle(fallbackText.trim(), '');
         const quota = await incrementQuota(email, tool);
-        return NextResponse.json({ story, title, model: 'llama-3.3-70b (fallback)', quota });
+        return NextResponse.json({ story, title, model: 'gpt-oss-120b (fallback)', quota });
       } catch (fallbackErr) { console.error('[Fallback Error]', fallbackErr.message); }
     }
     if (err.name === 'TimeoutError') return NextResponse.json({ error: 'Request timed out. Please try again.' }, { status: 504 });
