@@ -242,7 +242,7 @@ export default function TextToSpeech() {
       : selectedVoiceMeta.default
         ? 'System default'
         : 'Installed voice'
-    : 'Voice loading';
+    : null;
 
   const applyPreset = (preset) => {
     setRate(preset.r);
@@ -521,15 +521,15 @@ export default function TextToSpeech() {
                   {langs.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}
                 </select>
                 <label className="lbl" style={{marginBottom:'6px'}}>Select Voice</label>
-                <select className="sel" value={selectedVoiceName} onChange={e => setSelectedVoice(e.target.value)}>
+                <select className="sel" aria-label="Select voice" value={selectedVoiceName} disabled={filteredVoices.length === 0} onChange={e => setSelectedVoice(e.target.value)}>
                   {filteredVoices.length === 0
-                    ? <option value="">Loading voices...</option>
+                    ? <option value="" />
                     : filteredVoices.map(v => (
                       <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
                     ))}
                 </select>
                 <div className="voice-meta">
-                  <span className="voice-chip">{qualityLabel}</span>
+                  {qualityLabel && <span className="voice-chip">{qualityLabel}</span>}
                   {selectedVoiceMeta?.lang && <span className="voice-chip">{selectedVoiceMeta.lang}</span>}
                   {selectedVoiceMeta?.default && <span className="voice-chip">Default</span>}
                 </div>

@@ -1,6 +1,17 @@
 'use client';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Image from 'next/image';
+import FaqStructuredData from '../../components/FaqStructuredData';
+
+const FAQS = [
+  { q: "What is Base64 encoding?", a: "Base64 represents files or text using printable characters. It is useful for embedding small images in HTML, CSS, or JSON." },
+  { q: "Does Base64 protect private data?", a: "Anyone with the encoded text can decode it. Use encryption if the contents need to stay private." },
+  { q: "Does this tool upload my data?", a: "Your browser handles encoding, decoding, and hashing on your device." },
+  { q: "What is the difference between standard and URL-safe Base64?", a: "URL-safe Base64 uses hyphens and underscores in place of the plus signs and slashes in standard Base64. This helps when putting encoded text in a URL or filename." },
+  { q: "Can I encode images and other files?", a: "The Image and File tabs accept files up to 10 MB. You can copy the encoded text or use a data URL to embed an image." },
+  { q: "Why might decoding fail?", a: "Check that you copied the full value. Use the URL-safe option if the value uses hyphens or underscores in place of plus signs and slashes." },
+  { q: "Which hashes can I generate?", a: "The tool supports MD5, SHA-1, SHA-256, SHA-384, and SHA-512." },
+];
 
 /* ─── CSS ─────────────────────────────────────────────────────────────── */
 const CSS = `
@@ -462,14 +473,6 @@ export default function Base64Encoder() {
   const sizeDelta = input ? ((outputBytes - inputBytes) / Math.max(1, inputBytes) * 100).toFixed(0) : 0;
   const maxBar = Math.max(inputBytes, outputBytes, 1);
 
-  const FAQS = [
-    { q: 'What is Base64 encoding?', a: 'Base64 is an encoding scheme that converts binary data into ASCII text using 64 printable characters. It\'s commonly used to embed binary data (images, files) inside text formats like HTML, CSS, JSON, and email.' },
-    { q: 'Does this tool send my data anywhere?', a: 'Never. All encoding, decoding, and hashing happens entirely in your browser using native JavaScript APIs (btoa, atob, TextEncoder, SubtleCrypto). Nothing is sent to any server.' },
-    { q: 'What\'s the difference between URL-safe and standard Base64?', a: 'Standard Base64 uses + and / which are special characters in URLs. URL-safe Base64 replaces + with - and / with _ so the output can be used in URLs, query strings, and filenames without percent-encoding.' },
-    { q: 'What hash algorithms are supported?', a: 'MD5 (pure JavaScript), SHA-1, SHA-256, SHA-384, and SHA-512 (all via the browser\'s built-in SubtleCrypto API). SHA-256 is recommended for most use cases.' },
-    { q: 'Can I encode images and files?', a: 'Yes. The Image and File tabs let you drag-and-drop or select any file up to 10MB. You get the raw Base64 output or a complete data URI that can be embedded directly in HTML or CSS.' },
-    { q: 'What are the extra encoding tools?', a: 'Beyond Base64, you can URL-encode/decode, HTML-entity encode/decode, convert text to hexadecimal, convert text to binary, and generate cryptographic hashes — all zero-API, browser-native.' },
-  ];
 
   return (
     <>
@@ -499,8 +502,8 @@ export default function Base64Encoder() {
           <div className="b64-hero-glow" aria-hidden="true" />
           <div className="b64-hero-glow-2" aria-hidden="true" />
           <div className="b64-hero-content">
-            <div className="b64-hero-badge">Zero API · Browser Native · 100% Private</div>
-            <h1>Encode. Decode. Hash.<br /><span className="accent">All in One Place.</span></h1>
+            <div className="b64-hero-badge">Runs in your browser</div>
+            <h1>Base64 Encoder and Decoder</h1>
             <p className="b64-hero-sub">Base64, URL encoding, HTML entities, hex, binary, and SHA hashes — all running entirely in your browser. Instant results, zero privacy risk.</p>
             <div className="b64-hero-actions">
               <a href="#b64-tool" className="b64-btn-primary"><span>Open Encoder</span><span>🔐</span></a>
@@ -851,6 +854,7 @@ export default function Base64Encoder() {
             <div className="b64-section-label">❓ Questions</div>
             <h2 className="b64-section-title">Frequently Asked</h2>
             <p className="b64-section-sub" style={{ margin: '0 auto' }}>Everything about Base64 Encoder & Dev Tools.</p>
+            <FaqStructuredData items={FAQS} />
             <div className="b64-faq-list" style={{ textAlign: 'left' }}>
               {FAQS.map((f, i) => (
                 <div key={i} className={`b64-faq-item${openFaq===i?' open':''}`}>

@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_APPIMAGE="$SCRIPT_DIR/$APPIMAGE_NAME"
 
 if [ ! -f "$SOURCE_APPIMAGE" ]; then
-  echo "Error: $APPIMAGE_NAME not found next to install.sh" >&2
+  echo "The Capsule Manager download is missing. Keep it next to this installer." >&2
   exit 1
 fi
 

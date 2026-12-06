@@ -1152,7 +1152,7 @@ export default function WordCounterAnalyzer() {
         <div className="wc-section-inner">
           <div className="wc-section-label">✦ What&apos;s Inside</div>
           <h2 className="wc-section-title">Every Writing Metric</h2>
-          <p className="wc-section-sub">From word counts to readability and text analysis, the page uses JavaScript in your browser.</p>
+          <p className="wc-section-sub">Count words, check readability, and estimate reading time in your browser.</p>
           <div className="wc-features-grid">
             {[
               { icon: '📊', title: 'Real-Time Counting', desc: 'Words, characters, sentences, paragraphs, lines, unique words, and average word length — all live.' },

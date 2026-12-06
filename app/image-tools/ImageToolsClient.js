@@ -1,6 +1,18 @@
 'use client';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect } from 'react';
+import FaqStructuredData from '../../components/FaqStructuredData';
+
+const FAQS = [
+  { q: "Do I need an account to edit images?", a: "The editor and its background remover are free to use without an account. The separate AI Image Generator requires sign-in and has a daily limit." },
+  { q: "Are my images uploaded?", a: "Your browser handles all image editing, including background removal. ToolVoid does not receive the image files." },
+  { q: "What files can I open and export?", a: "Open JPEG, PNG, WebP, GIF, or SVG files up to 50 MB. Export as JPEG, PNG, or WebP. Choose PNG to keep a transparent background." },
+  { q: "How does background removal work?", a: "The tool separates the subject from the background on your device. The first use downloads about 40 MB of files." },
+  { q: "When should I resize or crop?", a: "Resize to change the dimensions of the whole image. Crop to remove part of the frame or change its shape." },
+  { q: "How much smaller will a compressed JPEG be?", a: "JPEG compression can reduce file size by about 40–60%. The savings depend on the original image and the quality setting. Preview the result to check detail before downloading." },
+  { q: "Can I undo an edit?", a: "Use Undo and Redo in the editor, or press Ctrl+Z and Ctrl+Y." },
+];
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
@@ -969,9 +981,9 @@ export default function ImageToolkitPage() {
         showToast('✓ Background removed!');
         // update dl fmt to png
         if (G('it-dl-fmt')) G('it-dl-fmt').value = 'png';
-      } catch (e) {
-        bgSetStatus('❌ Failed: ' + e.message, 0);
-        showToast('BG removal failed: ' + e.message, true);
+      } catch {
+        bgSetStatus('Could not remove the background. Check your connection and try again.', 0);
+        showToast('Could not remove the background.', true);
       } finally {
         T(() => { G('it-bg-bar').style.width = '0%'; }, 800);
         G('it-proc-overlay').classList.remove('active');
@@ -1207,11 +1219,10 @@ export default function ImageToolkitPage() {
         <div className="it-hero-content">
           <div className="it-hero-badge">100% Browser-Based · Zero Upload · Zero Cost</div>
           <h1>
-            Resize. Compress.<br />
-            <span className="ha">Edit. Free.</span>
+            Image Toolkit
           </h1>
           <p className="it-hero-sub">
-            A full-featured image editor that runs entirely in your browser. Resize, compress, crop, adjust, watermark, remove backgrounds — no sign-up, no limits, no watermarks.
+            Resize, compress, crop, and remove backgrounds in your browser without signing in. The separate <Link href="/imagegen" style={{ textDecoration: 'underline' }}>AI Image Generator</Link> requires sign-in and has a daily limit.
           </p>
           <div className="it-hero-actions">
             <a href="#it-tool" className="it-btn-primary"><span>Open Editor</span><span>⤡</span></a>
@@ -1646,13 +1657,13 @@ export default function ImageToolkitPage() {
           <div className="it-features-grid">
             {[
               {icon:'⤡',title:'Precision Resize',desc:'Enter exact pixel dimensions or use quick percentage shortcuts. Lock aspect ratio to prevent distortion.'},
-              {icon:'▼',title:'Smart Compress',desc:'Auto, custom, or lossless modes. Target a specific file size using binary-search quality detection.'},
+              {icon:'▼',title:'Smart Compress',desc:'Set a target file size, adjust quality manually, or keep the original image quality.'},
               {icon:'⇄',title:'Format Convert',desc:'Convert between JPEG, PNG, and WebP. WebP typically delivers 25–35% smaller files than JPEG.'},
               {icon:'✂',title:'Crop Tool',desc:'Freeform crop or snap to standard ratios — 1:1, 16:9, 9:16, 4:3. Set exact pixel coordinates.'},
               {icon:'↻',title:'Rotate & Flip',desc:'Quick 90/180/270° presets, any custom angle, and horizontal or vertical flip — all non-destructive.'},
               {icon:'◑',title:'Adjustments',desc:'Tune brightness, contrast, saturation, hue, and blur. Preview changes live, apply all at once.'},
               {icon:'©',title:'Watermark',desc:'Text or logo watermarks at any of 9 positions. Control size, color, and opacity to match your brand.'},
-              {icon:'✦',title:'AI Background Remover',desc:'One-click background removal using ONNX AI, running entirely offline after one-time model download.'},
+              {icon:'✦',title:'AI Background Remover',desc:'Remove the background on your device. The first use needs an internet connection to download the files.'},
               {icon:'↩',title:'Undo & Redo',desc:'Full edit history with Ctrl+Z / Ctrl+Y. Step back to any previous state without starting over.'},
             ].map((f,i) => (
               <article className="it-feature-card" key={i}>
@@ -1722,15 +1733,9 @@ export default function ImageToolkitPage() {
             <h2 className="it-section-title">Frequently Asked</h2>
             <p className="it-section-sub" style={{margin:'0 auto'}}>Everything you need to know about Image Toolkit.</p>
           </div>
+          <FaqStructuredData items={FAQS} />
           <div className="it-faq-list">
-            {[
-              {q:'Is Image Toolkit free to use?',a:'Free tools. AI features have daily limits.'},
-              {q:'Does my image get uploaded to any server?',a:"Never. All processing happens inside your browser using the Canvas API and, for background removal, an ONNX model running locally. Your files never leave your device — there's no backend at all."},
-              {q:'What formats can I upload and export?',a:'You can upload JPEG, PNG, WebP, GIF, and SVG files up to 50MB. You can export your edited image as JPEG, PNG, or WebP. For background removal, the output is always a transparent PNG.'},
-              {q:'How does the AI background remover work?',a:'It uses the @imgly/background-removal library, which runs an AI segmentation model (ONNX format) entirely in your browser. The first time you use it, it downloads ~40MB — after that, it runs instantly on any image.'},
-              {q:'Can I undo a change I made?',a:'Yes. Every edit (resize, crop, adjust, rotate, etc.) is saved to a full history stack. Press Ctrl+Z to undo and Ctrl+Y to redo. You can step back through unlimited edits without losing your work.'},
-              {q:'Will resizing damage my image quality?',a:'Resizing always involves resampling, but the browser Canvas API produces clean results. For compression, use 80–90% quality for JPEG — this typically reduces file size by 40–60% with no visible quality loss.'},
-            ].map((f,i) => (
+            {FAQS.map((f, i) => (
               <div className="it-faq-item" key={i}>
                 <button className="it-faq-q">{f.q}<span className="it-faq-arrow">⌄</span></button>
                 <div className="it-faq-a">{f.a}</div>

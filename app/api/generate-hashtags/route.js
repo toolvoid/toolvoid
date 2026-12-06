@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '../../../auth';
-import { getQuota, incrementQuota } from '../../../lib/quotaStore';
+import { getQuota, incrementQuota, QuotaUnavailableError } from '../../../lib/quotaStore';
 import { tryAcquire, release } from '../../../lib/concurrentStore';
 import { checkRPM } from '../../../lib/rpmLimiter';
 
@@ -146,9 +146,10 @@ export async function POST(req) {
     return NextResponse.json({ success: true, hashtags, remaining: quota.remaining, reset: quota.reset, quota });
 
   } catch (err) {
+    if (err instanceof QuotaUnavailableError) return NextResponse.json({ error: err.message }, { status: 503 });
     console.error('[generate-hashtags]', err);
     if (err.name === 'TypeError' || err.message?.includes('fetch')) return NextResponse.json({ error: 'Connection failed, please retry' }, { status: 502 });
-    return NextResponse.json({ error: err.message || 'Something went wrong' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not generate hashtags. Please try again.' }, { status: 500 });
   } finally {
     if (slotId) release(tool, slotId);
   }

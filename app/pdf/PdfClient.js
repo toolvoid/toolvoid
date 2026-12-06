@@ -1,6 +1,8 @@
 'use client';
 import { useEffect } from 'react';
 
+class PdfToolError extends Error {}
+
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=JetBrains+Mono:wght@300;400;500&display=swap');
 
@@ -1214,7 +1216,8 @@ export default function PDFToolsSuite() {
           default: showError('Tool not yet implemented.');
         }
       } catch(e) {
-        showError(e.message || 'Processing failed. Please try again.');
+        if (!(e instanceof PdfToolError)) console.error('PDF processing failed', e);
+        showError(e instanceof PdfToolError ? e.message : 'Could not process this PDF. Check the file and try again.');
       }
       S.processing = false; S.progress = 100;
       renderProcBtn(); renderResults();
@@ -1222,7 +1225,7 @@ export default function PDFToolsSuite() {
 
     // ─── Utility functions ────────────────────────
     async function loadPDFLib(file) {
-      if (!window.PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      if (!window.PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const bytes = await file.arrayBuffer();
       return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
     }
@@ -1468,7 +1471,7 @@ ${contentTypesExtra}
     // ─── Tool Implementations ─────────────────────
 
     async function processToImages() {
-      const pdf = S.pdfDoc; if (!pdf) throw new Error('No PDF loaded.');
+      const pdf = S.pdfDoc; if (!pdf) throw new PdfToolError('No PDF loaded.');
       const pages = getPageList();
       const items = [];
       for (let i=0;i<pages.length;i++) {
@@ -1485,7 +1488,7 @@ ${contentTypesExtra}
     }
 
     async function processToText() {
-      const pdf = S.pdfDoc; if (!pdf) throw new Error('No PDF loaded.');
+      const pdf = S.pdfDoc; if (!pdf) throw new PdfToolError('No PDF loaded.');
       let text = '';
       for (let i=1;i<=pdf.numPages;i++) {
         setProgress(Math.round((i/pdf.numPages)*90),`Extracting page ${i}…`);
@@ -1501,8 +1504,8 @@ ${contentTypesExtra}
 
     // DOCX — manual XML construction via JSZip
     async function processToDocx() {
-      const pdf = S.pdfDoc; if (!pdf) throw new Error('No PDF loaded.');
-      if (!window.JSZip) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const pdf = S.pdfDoc; if (!pdf) throw new PdfToolError('No PDF loaded.');
+      if (!window.JSZip) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       let zip;
 
       if (S.docxMode === 'editable') {
@@ -1514,7 +1517,7 @@ ${contentTypesExtra}
         }
 
         if (!pageData.some(page => page.lines.length)) {
-          throw new Error('This PDF does not expose selectable text. Try Visual Match mode for a much better result.');
+          throw new PdfToolError('This PDF does not expose selectable text. Try Visual Match mode for a much better result.');
         }
 
         setProgress(90, 'Building editable DOCX…');
@@ -1592,7 +1595,7 @@ ${contentTypesExtra}
 
     // Excel / CSV
     async function processToExcel() {
-      const pdf = S.pdfDoc; if (!pdf) throw new Error('No PDF loaded.');
+      const pdf = S.pdfDoc; if (!pdf) throw new PdfToolError('No PDF loaded.');
       const rows = [['Page','Line','Content']];
       for (let i=1;i<=pdf.numPages;i++) {
         setProgress(Math.round((i/pdf.numPages)*85),`Extracting page ${i}…`);
@@ -1612,7 +1615,7 @@ ${contentTypesExtra}
       const base = S.file.name.replace(/\.pdf$/i,'');
       if (S.outputFormat==='xlsx') {
         // Create minimal XLSX via JSZip
-        const JSZip = window.JSZip; if (!JSZip) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+        const JSZip = window.JSZip; if (!JSZip) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
         setProgress(90,'Building XLSX…');
         const sheetXml = buildXLSXSheet(rows);
         const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="PDF Data" sheetId="1" r:id="rId1"/></sheets></workbook>`;
@@ -1649,8 +1652,8 @@ ${contentTypesExtra}
 
     // PPTX — manual XML
     async function processToPPTX() {
-      const pdf = S.pdfDoc; if (!pdf) throw new Error('No PDF loaded.');
-      const JSZip = window.JSZip; if (!JSZip) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const pdf = S.pdfDoc; if (!pdf) throw new PdfToolError('No PDF loaded.');
+      const JSZip = window.JSZip; if (!JSZip) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const slides = [];
       for (let i=1;i<=pdf.numPages;i++) {
         setProgress(Math.round((i/pdf.numPages)*80),`Extracting page ${i}…`);
@@ -1716,7 +1719,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processToHTML() {
-      const pdf = S.pdfDoc; if (!pdf) throw new Error('No PDF loaded.');
+      const pdf = S.pdfDoc; if (!pdf) throw new PdfToolError('No PDF loaded.');
       let pagesHtml = '';
       for (let i=1;i<=pdf.numPages;i++) {
         setProgress(Math.round((i/pdf.numPages)*85),`Processing page ${i}…`);
@@ -1732,8 +1735,8 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processMerge() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
-      if (S.mergeFiles.length < 2) throw new Error('Upload at least 2 PDFs to merge.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
+      if (S.mergeFiles.length < 2) throw new PdfToolError('Upload at least 2 PDFs to merge.');
       const merged = await PDFLib.PDFDocument.create();
       for (let fi=0;fi<S.mergeFiles.length;fi++) {
         setProgress(Math.round((fi/S.mergeFiles.length)*88), `Merging ${S.mergeFiles[fi].name}…`);
@@ -1752,7 +1755,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processSplit() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const src = await loadPDFLib(S.file);
       const n = src.getPageCount();
       const base = S.file.name.replace(/\.pdf$/i,'');
@@ -1781,12 +1784,12 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processRemovePages() {
-      if (!S.markedForRemoval.size) throw new Error('No pages marked for removal. Click pages in the preview to mark them.');
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      if (!S.markedForRemoval.size) throw new PdfToolError('No pages marked for removal. Click pages in the preview to mark them.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const src = await loadPDFLib(S.file);
       const n = src.getPageCount();
       const keep = Array.from({length:n},(_,i)=>i+1).filter(p=>!S.markedForRemoval.has(p)).map(p=>p-1);
-      if (!keep.length) throw new Error('Cannot remove all pages. Keep at least one page.');
+      if (!keep.length) throw new PdfToolError('Cannot remove all pages. Keep at least one page.');
       setProgress(60,'Creating new PDF…');
       const doc = await PDFLib.PDFDocument.create();
       const pages = await doc.copyPages(src, keep);
@@ -1800,8 +1803,8 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processExtractPages() {
-      if (!S.selectedPages.size) throw new Error('No pages selected. Click pages in the preview to select them.');
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      if (!S.selectedPages.size) throw new PdfToolError('No pages selected. Click pages in the preview to select them.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const src = await loadPDFLib(S.file);
       const indices = [...S.selectedPages].sort((a,b)=>a-b).map(p=>p-1);
       setProgress(60,'Extracting pages…');
@@ -1816,7 +1819,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processReorder() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const src = await loadPDFLib(S.file);
       setProgress(50,'Reordering…');
       const doc = await PDFLib.PDFDocument.create();
@@ -1831,7 +1834,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processCompress() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const origSize = S.file.size;
       setProgress(30,'Loading…');
       const pdfDoc = await loadPDFLib(S.file);
@@ -1848,7 +1851,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processRotate() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const pdfDoc = await loadPDFLib(S.file);
       const pages = pdfDoc.getPages();
       pages.forEach((page,idx)=>{
@@ -1863,7 +1866,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processWatermark() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const pdfDoc = await loadPDFLib(S.file);
       const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
       const hex = S.wmColor.replace('#','');
@@ -1883,7 +1886,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processPageNumbers() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const pdfDoc = await loadPDFLib(S.file);
       const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       pdfDoc.getPages().forEach((page,idx)=>{
@@ -1904,7 +1907,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processMetadata() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       const pdfDoc = await loadPDFLib(S.file);
       if (S.metaTitle) pdfDoc.setTitle(S.metaTitle);
       if (S.metaAuthor) pdfDoc.setAuthor(S.metaAuthor);
@@ -1916,7 +1919,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
     }
 
     async function processUnlock() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
       try {
         const bytes = await S.file.arrayBuffer();
         const pdfDoc = await PDFLib.PDFDocument.load(bytes, {ignoreEncryption:true});
@@ -1924,12 +1927,12 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
         const base = S.file.name.replace(/\.pdf$/i,'');
         addResult(blobURL(saved,'application/pdf'), `${base}_unlocked.pdf`, saved.length, '🔓');
         setProgress(100,'Done!'); showToast('✓ PDF unlocked');
-      } catch(e) { throw new Error('Could not unlock. The PDF may use unsupported encryption.'); }
+      } catch(e) { throw new PdfToolError('Could not unlock. The PDF may use unsupported encryption.'); }
     }
 
     async function processImgToPDF() {
-      const PDFLib = window.PDFLib; if (!PDFLib) throw new Error('PDF tools are still loading. Please wait a moment and retry.');
-      if (!S.mergeFiles.length) throw new Error('Upload image files first.');
+      const PDFLib = window.PDFLib; if (!PDFLib) throw new PdfToolError('PDF tools are still loading. Please wait a moment and retry.');
+      if (!S.mergeFiles.length) throw new PdfToolError('Upload image files first.');
       const pdfDoc = await PDFLib.PDFDocument.create();
       const sizes = {a4:[595.28,841.89], letter:[612,792]};
       for (let i=0;i<S.mergeFiles.length;i++) {
@@ -2202,7 +2205,7 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
           <div className="p-feat-grid">
             {[
               {icon:'👁️',title:'Live Page Preview',desc:'When you upload a PDF, the page renders its pages as visual thumbnails.'},
-              {icon:'📄',title:'PDF → Word / Excel / PPT',desc:'Convert PDFs to DOCX, XLSX, CSV, and PPTX — all built manually with ZIP+XML, no external APIs needed.'},
+              {icon:'📄',title:'PDF to Word, Excel or PowerPoint',desc:'Save PDF content as a Word document, Excel workbook, CSV file, or PowerPoint presentation.'},
               {icon:'🗑️',title:'Visual Page Removal',desc:'Click on actual page thumbnails to mark pages for removal or extraction. See exactly what you\'re deleting.'},
               {icon:'🔒',title:'Browser Processing',desc:'PDF operations run in your browser.'},
               {icon:'⚡',title:'Processing Options',desc:'Choose from the PDF operations and settings shown in the editor.'},

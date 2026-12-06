@@ -172,6 +172,16 @@ ins.adsbygoogle { min-height: 280px; }
   white-space: nowrap;
 }
 
+.loading-skeleton {
+  display: inline-block;
+  width: 7rem;
+  height: 0.85rem;
+  border-radius: 0.4rem;
+  background-color: currentColor;
+  opacity: 0.2;
+  vertical-align: middle;
+}
+
 .ai-auth-user {
   display: inline-flex;
   align-items: center;

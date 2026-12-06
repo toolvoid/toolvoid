@@ -18,6 +18,10 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
+## One Brain downloads
+
+Linux x64 is available. Windows and macOS builds are paused while a startup bug is fixed. See the [One Brain README](https://github.com/toolvoid/one-brain#downloads) for release details.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

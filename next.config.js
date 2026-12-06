@@ -3,6 +3,12 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www\\.toolvoid\\.com' }],
+        destination: 'https://toolvoid.com/:path*',
+        permanent: true,
+      },
+      {
         source: '/story-generator',
         destination: '/story',
         permanent: true,

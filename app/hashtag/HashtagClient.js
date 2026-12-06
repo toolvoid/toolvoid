@@ -429,7 +429,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
     let state = {
       topic: '', platform: 'Instagram', category: 'General',
       count: 30, loading: false, results: null,
-      authenticated: false,
+      authenticated: false, quotaError: '',
       quota: { used: 0, remaining: null, limit: 10, reset: 'Loading…' },
       msgIdx: 0, msgTimer: null, resetTime: '',
     };
@@ -471,6 +471,8 @@ export default function HashtagPage({ maintenanceMode = false }) {
         const res = await fetch('/api/ai-quota?tool=hashtag-generator', { cache: 'no-store' });
         const data = await res.json();
 
+        state.quotaError = res.status === 503 ? data.error : '';
+
         if (!res.ok) {
           state.authenticated = false;
           state.quota = { used: 0, remaining: 0, limit: 10, reset: data.error || 'Connect your account to start' };
@@ -485,7 +487,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
         updateTries();
       } catch {
         state.authenticated = false;
-        state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Could not load quota' };
+        state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Could not load your daily limit' };
         state.resetTime = state.quota.reset;
         updateTries();
       }
@@ -740,8 +742,11 @@ export default function HashtagPage({ maintenanceMode = false }) {
     function updateTries() {
       const { used, remaining: rem, limit, reset } = state.quota;
       triesBadge.className = 'ht-tries';
-      if (rem === null) {
-        triesBadge.textContent = 'Loading quota...';
+      if (state.quotaError) {
+        triesBadge.textContent = state.quotaError;
+        genBtn.disabled = true;
+      } else if (rem === null) {
+        triesBadge.textContent = 'Checking your daily limit…';
         genBtn.disabled = state.loading;
       } else if (!state.authenticated) {
         triesBadge.textContent = '🔐 Connect your account to start';
@@ -848,7 +853,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
         <div className="ht-hero-glow" aria-hidden="true" />
         <div className="ht-hero-glow2" aria-hidden="true" />
         <div className="ht-hero-content">
-          <div className="ht-badge">AI-Powered Hashtag Engine Active</div>
+          <div className="ht-badge">Hashtag suggestions by platform</div>
           <h1>AI Hashtag Generator for Social Media</h1>
           <p className="ht-hero-sub">
             Platform-optimized hashtags for Instagram, TikTok, LinkedIn & more —
@@ -931,7 +936,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
               <div id="ht-error" style={{ display: 'none' }} className="ht-error-msg" />
 
               {/* Tries */}
-              <div id="ht-tries" className="ht-tries green">Loading quota...</div>
+              <div id="ht-tries" className="ht-tries" role="status" data-nosnippet><span className="loading-skeleton" aria-hidden="true" /></div>
               <div id="ht-usage" className="ht-usage-grid" aria-live="polite">
                 <div className="ht-usage-stat"><div className="ht-usage-k">Used Today</div><div className="ht-usage-v">0</div></div>
                 <div className="ht-usage-stat"><div className="ht-usage-k">Remaining</div><div className="ht-usage-v">...</div></div>
@@ -1102,11 +1107,11 @@ export default function HashtagPage({ maintenanceMode = false }) {
           <p className="ht-sub">Everything you need to maximize reach — no fluff, no filler.</p>
           <div className="ht-features-grid">
             {[
-              { icon: '🤖', title: 'Gemini AI Powered', desc: 'Uses Google Gemini to understand context and platform-specific best practices for each generation.' },
+              { icon: '🤖', title: 'Suggestions by platform', desc: 'Choose a platform to get hashtag ideas suited to your topic and audience.' },
               { icon: '📊', title: '3-Tier Volume Mix', desc: 'Get 10 high-volume, 10 medium, and 10 niche hashtags — the perfect blend for maximum algorithmic reach.' },
               { icon: '📱', title: '5 Platform Modes', desc: 'Hashtags are tuned for Instagram, TikTok, Twitter/X, LinkedIn, and YouTube — each has a different optimal strategy.' },
               { icon: '⚡', title: 'Copy Hashtags', desc: 'Select an individual hashtag to copy it, or use Copy All for the generated set.' },
-              { icon: '🔒', title: 'Provider Request', desc: 'The generation request sends the topic, platform, category, and count to Google Gemini.' },
+              { icon: '🔒', title: 'What is shared', desc: 'The generation request sends the topic, platform, category, and count to Google Gemini.' },
               { icon: '🔢', title: 'Instagram Char Limit', desc: 'Real-time character count with warning when you exceed Instagram\'s 2200 character caption limit.' },
             ].map((f, i) => (
               <article className="ht-feat-card" key={i}>

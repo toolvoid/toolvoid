@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
@@ -1320,7 +1321,7 @@ export default function LoanEligibilityPage() {
         </section>
 
         <div className="loan-foot">
-          Single-file client route with inline financial logic, local history, responsive dashboard layout, and the `#E879F9` theme.
+          Saved results stay in this browser so you can compare loan scenarios when you return. See the <Link href="/privacy" style={{ textDecoration: 'underline' }}>Privacy Policy</Link> for details about site cookies.
         </div>
       </div>
     </div>

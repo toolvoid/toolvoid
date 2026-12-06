@@ -2,7 +2,7 @@ import Link from 'next/link'
 import BackButton from './BackButton'
 
 export const metadata = {
-  title: 'About ToolVoid | ToolVoid',
+  title: 'About ToolVoid',
   description: 'ToolVoid is a set of free online tools built by Sparsh Pathak for creators and everyday users in India.',
   alternates: {
     canonical: 'https://toolvoid.com/about',
@@ -18,12 +18,12 @@ export default function AboutPage() {
         <h1 style={{ fontSize: 'clamp(2rem, 6vw, 4rem)', marginBottom: '1rem' }}>About ToolVoid</h1>
 
         <p style={{ color: 'rgba(255,255,255,.7)', lineHeight: 1.8, fontSize: '1.05rem', marginBottom: '1.5rem' }}>
-          Hi, I&apos;m Sparsh Pathak, the person behind ToolVoid. I am originally from Himachal Pradesh, and I live in Punjab.
+          I&apos;m Sparsh Pathak, the founder and owner of ToolVoid. I build and maintain the site from Punjab, India.
         </p>
 
         <h2 style={{ fontSize: '1.5rem', marginTop: '2rem', marginBottom: '.75rem' }}>Why I started ToolVoid</h2>
         <p style={{ color: 'rgba(255,255,255,.7)', lineHeight: 1.8, fontSize: '1.05rem', marginBottom: '1.5rem' }}>
-          I started ToolVoid in 2026. Many content creators need small online tools every day, but they cannot pay for expensive subscriptions. I built ToolVoid for them, so the tools are easy to use and free to use.
+          I started ToolVoid in 2026 to make everyday tasks such as resizing a photo, preparing an invoice, or checking a loan payment easier to do for free.
         </p>
 
         <h2 style={{ fontSize: '1.5rem', marginTop: '2rem', marginBottom: '.75rem' }}>What you can find here</h2>
@@ -38,7 +38,7 @@ export default function AboutPage() {
 
         <h2 style={{ fontSize: '1.5rem', marginTop: '2rem', marginBottom: '.75rem' }}>Who runs it</h2>
         <p style={{ color: 'rgba(255,255,255,.7)', lineHeight: 1.8, fontSize: '1.05rem', marginBottom: '1.5rem' }}>
-          I build and run ToolVoid myself. You can find me here: <a className="content-link" href="https://www.linkedin.com/in/sparsh-pathak-330118330/" target="_blank" rel="noopener noreferrer">Sparsh Pathak on LinkedIn</a>.
+          You can find me on LinkedIn. <a className="content-link" href="https://www.linkedin.com/in/sparsh-pathak-330118330/" target="_blank" rel="noopener noreferrer">Sparsh Pathak on LinkedIn</a>.
         </p>
 
         <h2 style={{ fontSize: '1.5rem', marginTop: '2rem', marginBottom: '.75rem' }}>Contact</h2>

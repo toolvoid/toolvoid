@@ -162,8 +162,8 @@ export default function PassportPhoto() {
       const img = new window.Image();
       img.onload = () => { setBgRemovedImg(img); setBgRemoved(true); };
       img.src = url;
-    } catch(e) {
-      alert('BG removal failed.\n\nRun this in your terminal:\nmkdir -p public/bgremoval && cp node_modules/@imgly/background-removal/dist/* public/bgremoval/\n\nThen restart: npm run dev');
+    } catch {
+      alert('Could not remove the background. Check your connection and try again, or continue with the original background.');
     } finally { setBgRemoving(false); }
   };
 

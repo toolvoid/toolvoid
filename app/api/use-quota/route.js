@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { auth } from '../../../auth'
-import { getQuota, incrementQuota, LIMITS } from '../../../lib/quotaStore'
+import { getQuota, incrementQuota, LIMITS, QuotaUnavailableError } from '../../../lib/quotaStore'
 
 export async function POST(request) {
   try {
@@ -19,13 +19,16 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Unknown tool' }, { status: 400 })
     }
 
-    const quota = getQuota(email, tool)
+    const quota = await getQuota(email, tool)
     if (quota.remaining <= 0) {
       return NextResponse.json({ error: 'Daily limit reached' }, { status: 429 })
     }
 
-    return NextResponse.json({ success: true, quota: incrementQuota(email, tool) })
-  } catch {
-    return NextResponse.json({ error: 'Could not update quota' }, { status: 500 })
+    return NextResponse.json({ success: true, quota: await incrementQuota(email, tool) })
+  } catch (err) {
+    if (err instanceof QuotaUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 })
+    }
+    return NextResponse.json({ error: 'Could not update your daily limit.' }, { status: 500 })
   }
 }

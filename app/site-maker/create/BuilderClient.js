@@ -721,7 +721,7 @@ export default function SiteMakerPage() {
             letterSpacing: ".02em",
           }}
         >
-          Loading Site Maker…
+          <span className="loading-skeleton" aria-hidden="true" />
         </div>
       </div>
     );

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '../../../auth';
-import { getQuota, incrementQuota } from '../../../lib/quotaStore';
+import { getQuota, incrementQuota, QUOTA_UNAVAILABLE_MESSAGE } from '../../../lib/quotaStore';
 import { tryAcquire, release } from '../../../lib/concurrentStore';
 import { checkRPM } from '../../../lib/rpmLimiter';
 
@@ -48,7 +48,7 @@ function getActiveKey(isPremium) {
     return { type: 'groq1', key: process.env.GROQ_KEY_STORY_1, isGemini: false, model: 'openai/gpt-oss-120b' };
   if (usage.groq2 < LIMITS.groq2 * THRESHOLD && process.env.GROQ_KEY_STORY_2)
     return { type: 'groq2', key: process.env.GROQ_KEY_STORY_2, isGemini: false, model: 'openai/gpt-oss-120b' };
-  return { error: 'All API limits reached for today' };
+  return { error: 'The service has reached its limit for today. Try again tomorrow.' };
 }
 
 function extractGeminiText(data) {
@@ -166,14 +166,16 @@ export async function POST(request) {
         ? await callGemini(keyInfo.key, keyInfo.model, SYSTEM_PROMPT, enhancementPrompt, 200)
         : await callGroq(keyInfo.key, keyInfo.model, SYSTEM_PROMPT, enhancementPrompt, 200);
       return NextResponse.json({ enhanced: enhanced.trim() });
-    } catch (err) { return NextResponse.json({ error: err.message || 'Prompt enhancement failed' }, { status: 500 }); }
+    } catch { return NextResponse.json({ error: 'Could not improve the image description. Please try again.' }, { status: 500 }); }
   }
 
-  let quotaStatus = null;
-  if (isImageGen) {
+  let quotaStatus;
+  try {
     quotaStatus = await getQuota(email, tool);
-    if (quotaStatus.remaining <= 0) return NextResponse.json({ error: 'rate_limit', quota: quotaStatus, remaining: 0, reset: quotaStatus.reset }, { status: 429 });
+  } catch {
+    return NextResponse.json({ error: QUOTA_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
+  if (quotaStatus.remaining <= 0) return NextResponse.json({ error: 'rate_limit', quota: quotaStatus, remaining: 0, reset: quotaStatus.reset }, { status: 429 });
 
   const maxTokens = { short: 600, medium: 1200, long: 2000 }[length] || 1200;
 
@@ -194,9 +196,6 @@ export async function POST(request) {
         if (slotId) { release(slotTool, slotId); slotId = null; slotTool = null; }
       }
     }
-
-    quotaStatus = await getQuota(email, tool);
-    if (quotaStatus.remaining <= 0) return NextResponse.json({ error: 'rate_limit', quota: quotaStatus, remaining: 0, reset: quotaStatus.reset }, { status: 429 });
 
     const slot = tryAcquire(tool);
     if (!slot.allowed) return NextResponse.json({ error: 'Server is busy right now. Please try again in a moment.', code: 'SERVER_BUSY' }, { status: 503 });
@@ -229,7 +228,7 @@ export async function POST(request) {
       } catch (fallbackErr) { console.error('[Fallback Error]', fallbackErr.message); }
     }
     if (err.name === 'TimeoutError') return NextResponse.json({ error: 'Request timed out. Please try again.' }, { status: 504 });
-    return NextResponse.json({ error: err.message || 'Generation failed. Please try again.' }, { status: 500 });
+    return NextResponse.json({ error: 'Generation failed. Please try again.' }, { status: 500 });
   } finally {
     if (slotId && slotTool) release(slotTool, slotId);
   }

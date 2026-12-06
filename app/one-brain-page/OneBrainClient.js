@@ -7,10 +7,9 @@ import useTilt from '../../components/useTilt';
 const OneBrainLightbox = lazy(() => import('./OneBrainLightbox'));
 
 const linuxDownload = 'https://github.com/toolvoid/one-brain/releases/latest/download/One-Brain-linux-x64.AppImage';
-const windowsDownload = 'https://github.com/toolvoid/one-brain/releases/latest/download/One-Brain-win-x64.exe';
-const macDownload = 'https://github.com/toolvoid/one-brain/releases/latest/download/One-Brain-mac-arm64.dmg';
 const githubRepo = 'https://github.com/toolvoid/one-brain';
 const releasesUrl = 'https://github.com/toolvoid/one-brain/releases';
+const platformGuide = 'https://github.com/toolvoid/one-brain#downloads';
 
 const gallery = [
   { src: '/one-brain/main-view.png', alt: 'One Brain desktop app main view', caption: 'Your memory workspace', tab: 'Graph' },
@@ -44,7 +43,7 @@ const features = [
 ];
 
 const howSteps = [
-  ['Download for your system.', 'Choose the Linux, Windows, or macOS download below.'],
+  ['Download One Brain.', 'Get the latest Linux x64 release below.'],
   ['Install or run it.', 'Follow the steps in Install for your operating system.'],
   ['Create your vault.', 'Set a master password and save the recovery file somewhere safe.'],
   ['Add or import memories.', 'Bring your existing memories into One Brain.'],
@@ -53,36 +52,12 @@ const howSteps = [
   ['Search and chat.', 'Find memories, chat with them, and review context before sending.'],
 ];
 
-const osGuides = {
-  Linux: [
-    'Download the AppImage.',
-    'Open a terminal in your download folder.',
-    'Make the file executable. The downloaded filename may include a version.',
-    'On Ubuntu 22.04 and newer, install FUSE. On older Ubuntu or Debian, use libfuse2.',
-    'Run the AppImage.',
-    'Optionally, use your file manager: Properties → Allow executing as program, then double-click it.',
-    'Data location: ~/.config/one-brain. To uninstall, delete the AppImage; delete that folder too if you also want to remove your data.',
-  ],
-  Windows: [
-    'Run the downloaded .exe installer.',
-    'The installer is unsigned, so SmartScreen may warn you. Choose More info → Run anyway.',
-    'Follow the installer steps.',
-    'Launch One Brain from the Start menu.',
-  ],
-  macOS: [
-    'Open the .dmg and drag One Brain to Applications.',
-    'On first launch, right-click One Brain and choose Open. Gatekeeper may warn because the app is unsigned.',
-    'If macOS says the app is damaged, run the command below. This is commonly needed for unsigned apps.',
-  ],
-};
-
 const helpItems = [
-  ['App will not start on Linux', <>Install FUSE (<code>libfuse2</code>) and make the AppImage executable with <code>chmod +x</code>.</>],
+  ['App will not start on Linux', <>Make sure the downloaded file is allowed to run as a program. If your system reports that FUSE is missing, install the FUSE 2 compatibility package for your Linux distribution.</>],
   ['Window is blank or graphics crash', <>Open Settings → Graphics mode → Software. On Wayland, run with <code>ONE_BRAIN_OZONE=auto</code> to see terminal logs.</>],
   ['Semantic search needs attention / OB-EMBED-001', <>The first model download needs internet. Connect and press Retry; it also recovers after reconnecting.</>],
   ['I forgot my master password', <>Use the encrypted recovery file saved when you created the vault. Without it, the data cannot be recovered; this is by design.</>],
   ['Where is my data?', <>On Linux, data is in <code>~/.config/one-brain</code> and is encrypted.</>],
-  ['Windows or macOS shows a security warning', <>The installers are unsigned. On Windows choose More info → Run anyway; on macOS right-click the app and choose Open.</>],
   ['Does One Brain send my data anywhere?', <>There is no One Brain cloud server. If you send context to an online AI provider, that provider receives it.</>],
   ['What do the OB- error codes mean?', <>See the <a href="https://github.com/toolvoid/one-brain/blob/main/docs/ERRORS.md" target="_blank" rel="noreferrer">error code guide</a>.</>],
   ['Report a bug or ask a question', <>Visit <a href="https://github.com/toolvoid/one-brain/issues" target="_blank" rel="noreferrer">One Brain on GitHub</a>.</>],
@@ -143,31 +118,26 @@ function DownloadCard({ item, recommended }) {
     <article ref={tiltRef} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} className={`ob-download-card ${recommended ? 'recommended' : ''}`}>
       {recommended && <span className="ob-recommended-label">Recommended for your system</span>}
       <h3><span className="ob-platform-icon" aria-hidden="true">{item.os === 'Linux' ? '◈' : item.os === 'Windows' ? '▦' : '⌘'}</span>{item.name}</h3>
-      <span className="ob-version">Latest release</span>
-      <p className="ob-size">{item.type} · {item.size}</p>
-      {item.experimental ? <p className="ob-experimental">Experimental: built and smoke-tested in CI, not yet tested on real machines{item.os === 'macOS' ? '. Intel Macs are not supported.' : '.'}</p> : <p className="ob-experimental" aria-hidden="true">&nbsp;</p>}
-      <a className="ob-btn primary" href={item.href}>Download for {item.os}</a>
+      {item.href ? (
+        <>
+          <span className="ob-version">Latest release</span>
+          <p className="ob-size">64-bit Linux · About 192 MiB</p>
+          <a className="ob-btn primary" href={item.href}>Download for Linux</a>
+        </>
+      ) : (
+        <>
+          <span className="ob-version">Temporarily unavailable</span>
+          <p className="ob-experimental">Builds are paused while a startup bug is fixed.</p>
+        </>
+      )}
     </article>
   );
-}
-
-function CopyBlock({ text, children }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {}
-  };
-  return <div className="ob-code-window"><div className="ob-code-top"><span aria-hidden="true"><i /><i /><i /></span><span>Terminal</span></div><div className="ob-code-row"><pre><code>{children || text}</code></pre><button type="button" className={`ob-copy-btn ${copied ? 'copied' : ''}`} aria-label={`Copy command: ${text}`} onClick={copy}><span aria-live="polite">{copied ? 'Copied ✓' : 'Copy'}</span></button></div></div>;
 }
 
 export default function OneBrainClient() {
   const { ref: shotTiltRef, onPointerMove: onShotMove, onPointerLeave: onShotLeave } = useTilt(3);
   const [stars, setStars] = useState(null);
   const [activeShot, setActiveShot] = useState(0);
-  const [os, setOs] = useState('Linux');
   const [browser, setBrowser] = useState('Chrome');
   const [recommendedOs, setRecommendedOs] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All');
@@ -192,7 +162,6 @@ export default function OneBrainClient() {
       const detected = /Windows/i.test(ua) ? 'Windows' : /Macintosh|Mac OS/i.test(ua) ? 'macOS' : /Linux|X11/i.test(ua) ? 'Linux' : null;
       if (detected) {
         setRecommendedOs(detected);
-        setOs(detected);
       }
     }, 0);
     return () => { active = false; window.clearTimeout(osDetection); };
@@ -332,8 +301,8 @@ export default function OneBrainClient() {
         .ob-shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
         .ob-shot-caption{padding:13px 16px;color:#cbd5e1;font-size:14px}
         .ob-gallery-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:14px}
-        .ob-gallery-tabs button,.ob-tab{border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 14px;color:#c5cedc;background:rgba(255,255,255,.04);font:inherit;font-size:13px;font-weight:750;cursor:pointer}
-        .ob-gallery-tabs button[aria-selected="true"],.ob-tab[aria-selected="true"]{color:#041311;border-color:var(--ob-accent);background:var(--ob-accent)}
+        .ob-gallery-tabs button{border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 14px;color:#c5cedc;background:rgba(255,255,255,.04);font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+        .ob-gallery-tabs button[aria-selected="true"]{color:#041311;border-color:var(--ob-accent);background:var(--ob-accent)}
         .ob-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
         .ob-feature{min-height:158px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border-radius:16px;padding:18px}
         .ob-feature-icon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:15px;border:1px solid rgba(45,212,191,.28);border-radius:12px;color:#99f6e4;background:rgba(45,212,191,.09);font-size:20px;font-weight:800}
@@ -354,17 +323,12 @@ export default function OneBrainClient() {
         .ob-experimental{min-height:38px;color:#fcd9a7;font-size:11px;line-height:1.5}
         .ob-download-card .ob-btn{width:100%;min-height:52px;margin-top:auto}
         .ob-releases{display:inline-block;margin-top:18px;color:#99f6e4;font-weight:750}
-        .ob-os-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:34px 0 18px}
         .ob-install-panel{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);border-radius:18px;padding:22px}
         .ob-install-panel h3{margin:0 0 14px;color:#fff;font-size:21px}
         .ob-install-list{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:ob-install}
         .ob-install-list li{position:relative;padding:0 0 0 38px;color:#cbd5e1;font-size:14px;line-height:1.65;counter-increment:ob-install}
         .ob-install-list li::before{content:counter(ob-install);position:absolute;left:0;top:0;display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(45,212,191,.27);border-radius:8px;color:#99f6e4;background:rgba(45,212,191,.08);font-size:11px;font-weight:800}
-        .ob-code-row{display:flex;align-items:center;gap:10px;margin:10px 0}
-        .ob-code-row pre{flex:1;min-width:0;overflow:auto;margin:0;border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:12px 14px;background:#0b1013;color:#99f6e4;font-size:13px;line-height:1.6}
-        .ob-copy-btn{border:1px solid rgba(45,212,191,.3);border-radius:9px;padding:9px 12px;background:rgba(45,212,191,.08);color:#99f6e4;font:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer}
         .ob-inline-code{display:inline-block;margin-top:8px;color:#99f6e4}
-        .ob-tip{margin-top:10px;border-left:3px solid var(--ob-accent);padding:10px 13px;background:rgba(45,212,191,.06);color:#cbd5e1;font-size:13px;line-height:1.6}
         .ob-extension-card{position:relative;overflow:hidden;border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:26px;background:radial-gradient(circle at 100% 0,rgba(167,139,250,.12),transparent 42%),rgba(255,255,255,.035)}
         .ob-coming{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(167,139,250,.32);border-radius:999px;padding:8px 12px;background:rgba(167,139,250,.1);color:#ddd6fe;font-size:12px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
         .ob-coming::before{content:"";width:8px;height:8px;border-radius:50%;background:#a78bfa;box-shadow:0 0 0 0 rgba(167,139,250,.55);animation:ob-badge-pulse 1.8s ease-out infinite}
@@ -412,8 +376,6 @@ export default function OneBrainClient() {
         .ob-shot{position:relative;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out,box-shadow .25s;cursor:zoom-in}.ob-shot:hover{box-shadow:0 28px 90px rgba(0,0,0,.4)}.ob-shot-open{display:block;width:100%;padding:0;border:0;text-align:left;color:inherit;background:transparent;cursor:zoom-in}.ob-shot-open img{animation:ob-shot-fade .35s ease-out}@keyframes ob-shot-fade{from{opacity:.35}to{opacity:1}}.ob-window-bar{height:38px;display:flex;align-items:center;gap:7px;padding:0 13px;border-bottom:1px solid rgba(255,255,255,.08);background:#10131a}.ob-window-bar i,.ob-code-top i{width:8px;height:8px;border-radius:50%;background:#fb7185}.ob-window-bar i:nth-child(2),.ob-code-top i:nth-child(2){background:#fbbf24}.ob-window-bar i:nth-child(3),.ob-code-top i:nth-child(3){background:#34d399}.ob-window-bar span{margin:auto;color:#778295;font:11px ui-monospace,monospace}
         .ob-steps{position:relative;display:block;max-width:880px;margin:0 auto!important;padding:8px 0 8px 56px!important}.ob-step{position:relative;margin-bottom:12px}.ob-step-dot{position:absolute;left:-49px;top:21px;box-sizing:border-box;width:14px;height:14px;border:2px solid #51616f;border-radius:50%;background:#090b10}.ob-step.is-active .ob-step-dot{border-color:#2dd4bf;background:#2dd4bf;box-shadow:0 0 16px #2dd4bf}.ob-step.is-active{border-color:rgba(45,212,191,.38);background:rgba(45,212,191,.07)}
         .ob-magnetic{translate:var(--mag-x,0px) var(--mag-y,0px);transition:translate .2s ease-out}.ob-download-card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform;transition:transform .18s ease-out,border-color .25s,box-shadow .25s}.ob-download-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(45,212,191,.12),transparent 65%)}.ob-download-card>*{position:relative;z-index:1}.ob-download-card h3{display:flex;align-items:center;gap:10px}.ob-platform-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(45,212,191,.26);border-radius:11px;color:#99f6e4;background:rgba(45,212,191,.08);font-size:20px}.ob-version{border:1px solid rgba(167,139,250,.26);border-radius:999px;padding:5px 8px;color:#ddd6fe;background:rgba(167,139,250,.08);font:700 10px ui-monospace,monospace}
-        .ob-code-window{overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#080c10}.ob-code-top{height:29px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.08);color:#778295;font:10px ui-monospace,monospace}.ob-code-top>span:first-child{display:flex;gap:4px}.ob-code-top i{width:7px;height:7px}.ob-code-row{margin:0;padding:7px}.ob-code-row pre{background:transparent;border:0}.ob-copy-btn.copied{background:rgba(45,212,191,.2);animation:ob-copy-pop .28s ease-out}@keyframes ob-copy-pop{50%{transform:scale(1.06)}}
-        .ob-os-tabs{position:relative;width:max-content;max-width:100%;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.13)}.ob-os-tabs::after{content:"";position:absolute;bottom:-1px;left:0;width:33.333%;height:2px;background:#2dd4bf;box-shadow:0 0 12px rgba(45,212,191,.75);transform:translateX(calc(var(--tab-index,0) * 100%));transition:transform .28s}.ob-tab{background:transparent;border-color:transparent}
         .ob-extension-card::after{content:"";position:absolute;inset:-50%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.045) 50%,transparent 58%);transform:translateX(-65%);animation:ob-extension-shimmer 7s ease-in-out infinite}.ob-extension-card>*{position:relative;z-index:1}@keyframes ob-extension-shimmer{50%,100%{transform:translateX(65%)}}
         .ob-help-search{width:100%;max-width:480px;margin:0 0 18px;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:13px 15px;background:#0c1017;color:#f8fbff;font:inherit}.ob-help-search::placeholder{color:#9aa6b6}.ob-faq details .ob-faq-body{display:grid;grid-template-rows:0fr;padding:0;transition:grid-template-rows .28s ease}.ob-faq details[open] .ob-faq-body{grid-template-rows:1fr}.ob-faq-body>div{overflow:hidden}.ob-faq-empty{color:#cbd5e1;border:1px dashed rgba(255,255,255,.18);padding:16px;border-radius:12px}
         .ob-lightbox{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:24px;background:rgba(2,3,8,.9);backdrop-filter:blur(16px);animation:ob-fade .2s ease-out}.ob-lightbox-panel{position:relative;width:min(1100px,100%);max-height:calc(100vh - 48px);border:1px solid rgba(255,255,255,.16);border-radius:18px;overflow:hidden;background:#0a0d13;box-shadow:0 30px 100px #000}.ob-lightbox img{display:block;width:100%;height:auto;max-height:calc(100vh - 130px);object-fit:contain}.ob-lightbox-caption{padding:13px 18px;color:#dbe5ef}.ob-lightbox-controls{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between}.ob-lightbox-controls button{border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 13px;background:rgba(4,8,12,.8);color:#fff;font:inherit;cursor:pointer}@keyframes ob-fade{from{opacity:0}to{opacity:1}}
@@ -447,7 +409,7 @@ export default function OneBrainClient() {
               <a className="ob-btn" href={githubRepo} target="_blank" rel="noreferrer">View on GitHub</a>
               <a className="ob-btn" href={githubRepo} target="_blank" rel="noreferrer">Star on GitHub{starsText}</a>
             </div>
-        <div className="ob-trust ob-reveal"><span>Free</span><span>Open source (MIT)</span><span>Linux · Windows · macOS</span><span>No cloud server</span></div>
+        <div className="ob-trust ob-reveal"><span>Free</span><span>Open source (MIT)</span><span>Available for Linux x64</span><span>No cloud server</span></div>
           </div>
           <GraphVisual />
         </div>
@@ -496,13 +458,13 @@ export default function OneBrainClient() {
 
       <section className="ob-section ob-reveal" id="download">
         <div className="ob-wrap">
-          <div className="ob-head"><div><h2 className="ob-h2">Download One Brain</h2><p className="ob-copy">Choose a build for your computer.</p></div></div>
+          <div className="ob-head"><div><h2 className="ob-h2">Download One Brain</h2><p className="ob-copy">Windows and macOS builds are paused while we fix a startup bug. Linux is available.</p></div></div>
           <div className="ob-download">
             {[
-              { os: 'Linux', name: 'Linux x64', type: 'AppImage', size: 'Approx. 192 MB', href: linuxDownload },
-              { os: 'Windows', name: 'Windows x64', type: 'Installer', size: 'Approx. 164 MB', href: windowsDownload, experimental: true },
-              { os: 'macOS', name: 'macOS Apple Silicon', type: 'DMG', size: 'Approx. 200 MB', href: macDownload, experimental: true },
-            ].map((item) => <DownloadCard key={item.os} item={item} recommended={recommendedOs === item.os} />)}
+              { os: 'Linux', name: 'Linux x64', href: linuxDownload },
+              { os: 'Windows', name: 'Windows' },
+              { os: 'macOS', name: 'macOS' },
+            ].map((item) => <DownloadCard key={item.os} item={item} recommended={Boolean(item.href) && recommendedOs === item.os} />)}
           </div>
           <a className="ob-releases" href={releasesUrl} target="_blank" rel="noreferrer">All releases</a>
         </div>
@@ -510,16 +472,13 @@ export default function OneBrainClient() {
 
       <section className="ob-section ob-reveal" id="install">
         <div className="ob-wrap">
-          <div className="ob-head"><div><h2 className="ob-h2">Install One Brain</h2><p className="ob-copy">Choose your operating system for installation steps.</p></div></div>
-          <div className="ob-os-tabs" role="tablist" aria-label="Installation instructions" style={{ '--tab-index': Object.keys(osGuides).indexOf(os) }}>
-            {Object.keys(osGuides).map((name, index) => <button type="button" role="tab" aria-selected={os === name} aria-controls="ob-install-panel" tabIndex={os === name ? 0 : -1} className="ob-tab" key={name} onKeyDown={(event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); const next = (index + (event.key === 'ArrowRight' ? 1 : Object.keys(osGuides).length - 1)) % Object.keys(osGuides).length; const target = Object.keys(osGuides)[next]; setOs(target); event.currentTarget.parentElement.children[next]?.focus(); } }} onClick={() => setOs(name)}>{name}</button>)}
-          </div>
-          <div className="ob-install-panel" id="ob-install-panel" role="tabpanel" aria-label={`${os} installation instructions`}>
-            <h3>{os} installation</h3>
-              {os === 'Linux' && <ol className="ob-install-list"><li>Download the AppImage.</li><li>Open a terminal in the download folder.</li><li>Make it executable. The filename may include a version.<CopyBlock text="chmod +x One-Brain-linux-x64.AppImage" /></li><li>On Ubuntu 22.04 and newer install FUSE:<CopyBlock text="sudo apt install libfuse2t64" />On older Ubuntu or Debian:<CopyBlock text="sudo apt install libfuse2" /></li><li>Run the AppImage:<CopyBlock text="./One-Brain-linux-x64.AppImage" /></li><li>Optional: in your file manager choose Properties → Allow executing as program, then double-click.</li><li>Data is stored at <code>~/.config/one-brain</code>. To uninstall, delete the AppImage; also delete that folder if you want to remove your data.</li></ol>}
-            {os === 'Windows' && <ol className="ob-install-list"><li>Run the downloaded .exe installer.</li><li>The installer is unsigned. If SmartScreen warns you, choose More info → Run anyway.</li><li>Follow the installer steps.</li><li>Launch One Brain from the Start menu.</li></ol>}
-            {os === 'macOS' && <><ol className="ob-install-list"><li>Open the .dmg and drag One Brain to Applications.</li><li>On first launch, right-click the app and choose Open. Gatekeeper may warn because the app is unsigned.</li><li>If macOS says the app is damaged, use this tip commonly needed for unsigned apps:</li></ol><CopyBlock text={'xattr -dr com.apple.quarantine "/Applications/One Brain.app"'} /></>}
-            {os === 'Linux' && <div className="ob-tip">Wayland: One Brain relaunches under XWayland to avoid a GPU crash on some Intel graphics. For terminal logs, run:<CopyBlock text="ONE_BRAIN_OZONE=auto ./One-Brain-linux-x64.AppImage" /><br />If the window is blank or graphics crash, choose Settings → Graphics mode → Software.</div>}
+          <div className="ob-head"><h2 className="ob-h2">Install One Brain on Linux</h2></div>
+          <div className="ob-install-panel">
+            <ol className="ob-install-list">
+              <li>Download the Linux version and open your Downloads folder.</li>
+              <li>Open the downloaded file’s Properties. In Permissions, allow it to run as a program.</li>
+              <li>Double-click the file to launch One Brain. See the <a href={platformGuide}>One Brain download notes</a> for release details.</li>
+            </ol>
           </div>
         </div>
       </section>

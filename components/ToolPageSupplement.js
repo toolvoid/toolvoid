@@ -1,12 +1,12 @@
 const SUPPLEMENTS = {
   'one-brain': {
     example: 'Search for a saved memory, then review its context before sending it to an online AI provider.',
-    steps: ['Download the build for your system.', 'Install or run One Brain.', 'Create a vault with a master password and save the recovery file somewhere safe.', 'Add or import memories.', 'Search; the first search needs internet once to download the approximately 130 MB local model.', 'Open Settings → Connections to connect an MCP client, local proxy, or browser extension.', 'Search, chat with your memories, and review context before sending.'],
+    steps: ['Download the Linux x64 build.', 'Install or run One Brain.', 'Create a vault with a master password and save the recovery file somewhere safe.', 'Add or import memories.', 'Search; the first search needs internet once to download the approximately 130 MB local model.', 'Open Settings → Connections to connect an MCP client, local proxy, or browser extension.', 'Search, chat with your memories, and review context before sending.'],
     faqs: [
       ['Where are One Brain memories stored?', 'They are kept in an encrypted database on your computer; One Brain has no cloud server.'],
       ['Does semantic search work offline?', 'The first search needs internet once to download the approximately 130 MB local embedding model. After that, One Brain works fully offline.'],
       ['Does an online AI provider receive sent context?', 'Yes. If you send context to an online AI provider, that provider receives it. Review context before sending.'],
-      ['Which computers are supported?', 'Downloads are provided for Linux x64, Windows x64, and macOS Apple Silicon. Intel Macs are not supported.'],
+      ['Which computers are supported?', 'Linux x64 is available. Windows and macOS builds are paused while a startup bug is fixed.'],
     ],
   },
   'capsule-manager': {
@@ -26,28 +26,11 @@ const SUPPLEMENTS = {
     example: 'Enter “sourdough bakery workshop”, select Instagram and General, choose 15, 20, or 30, and review the generated groups.',
     steps: ['Enter a topic in the Topic field (up to 200 characters).', 'Choose a platform in Platform and a category in Category.', 'Choose 15, 20, or 30.', 'Select Generate Hashtags and review the high-volume, medium, and niche groups.'],
   },
-  keyword: {
-    example: 'A bicycle shop can compare winter tire-care phrases with local tune-up searches before outlining a service page.',
-    steps: ['Enter a focused topic or seed phrase.', 'Choose audience, market, and content type.', 'Generate and group related search ideas.', 'Validate leading phrases against current search results.'],
-  },
   imagegen: {
     heading: 'Use the image generator controls',
-    copy: 'The Image Description field accepts up to 500 characters. Choose a style, mood, and aspect ratio, then select Generate Image. Your description and style choices are sent to Pollinations to create the image. You can generate 6 images a day; the limit resets at midnight UTC (5:30 AM IST).',
+    copy: 'The Image Description field accepts up to 500 characters. Choose a style, mood, and aspect ratio, then select Generate Image. The image provider receives your description and style choices when you generate an image. You can generate 6 images a day; the limit resets at midnight UTC (5:30 AM IST).',
     example: 'Enter “a red bicycle beside a brick wall”, choose a style, mood, and one of the listed aspect ratios, then select Generate Image.',
     steps: ['Enter a description in Image Description (up to 500 characters).', 'Choose a style and mood.', 'Choose 1:1, 16:9, 9:16, or 4:3.', 'Select Generate Image and inspect the returned preview.'],
-  },
-  'image-tools': {
-    heading: 'Prepare an image for its actual destination',
-    copy: 'Image Tools brings together common raster-file tasks: change dimensions, reframe a photograph, reduce transfer size, or convert supported formats. It is useful when a marketplace specifies a square product image, an email attachment needs to be smaller, or a site needs consistent thumbnails. A smaller file is not automatically a better asset; inspect details at the size where people will see them. Work from a copy when the original matters, preview the result, and confirm output dimensions and format before distribution.',
-    example: 'An online seller can crop a square product thumbnail and reduce its file weight for a marketplace upload.',
-    steps: ['Select an image and choose the needed operation.', 'Set target dimensions or crop framing.', 'Adjust compression or output format.', 'Preview the result and save a checked version.'],
-    faqs: [
-      ['When should I resize instead of crop?', 'Resizing changes dimensions; cropping removes part of the frame.'],
-      ['Does compression preserve every pixel?', 'Compression can change image data; compare the preview before replacing an original.'],
-      ['Which formats can I use?', 'Choose from the formats shown by the page controls.'],
-      ['What dimensions should I select?', 'Use the requirements of the page, marketplace, email, or document.'],
-      ['Should I keep the original image?', 'Yes. Retain a source copy until the processed version has been checked.'],
-    ],
   },
   pdf: {
     heading: 'Export selected PDF pages for image-based workflows',
@@ -68,19 +51,6 @@ const SUPPLEMENTS = {
       ['Is the file ready for every application?', 'Confirm file type, size, and specifications for the particular application.'],
     ],
   },
-  qr: {
-    heading: 'Make a scannable code for a specific handoff',
-    copy: 'A QR code turns a small amount of information into a pattern a camera can scan. Additional generator modes on this page support other machine-readable formats, so select the type accepted by the receiving device. A café might encode its current menu; an event organizer could link a registration page; a warehouse may need a barcode supported by inventory software. Keep the encoded information accurate, use sufficient contrast, and avoid printing sensitive values where anyone can scan them. Test a downloaded proof at the size and distance where it will be used.',
-    example: 'A café can put a menu link on a table card and test the printed proof with a phone camera.',
-    steps: ['Choose a code type for the information.', 'Enter a URL, text, or supported contact value.', 'Set appearance and export size.', 'Scan a test file before printing or sharing.'],
-    faqs: [
-      ['What can a QR code contain?', 'Use the content types offered by the selected generator mode.'],
-      ['Can I change its colors?', 'Appearance controls are available; maintain enough contrast for scanning.'],
-      ['Which downloads are offered?', 'Choose among the export formats shown in the interface.'],
-      ['Should I test a code before printing?', 'Yes. Scan the downloaded result at its intended size.'],
-      ['Will an encoded link stay current?', 'The code stores its value; the destination must remain valid separately.'],
-    ],
-  },
   password: {
     heading: 'Generate a credential with deliberate character rules',
     copy: 'The password generator creates a credential from the length and character groups selected by the user. It is useful for a new account, a staging environment, or a service with particular symbol rules. Generate a distinct value, copy it directly to a password manager, and avoid keeping plaintext copies in messages or documents. Check the destination service’s maximum length and allowed characters before starting, since a restrictive policy may reject a value that is otherwise difficult to guess. A generated password protects only one account; never reuse it elsewhere.',
@@ -99,32 +69,6 @@ const SUPPLEMENTS = {
     copy: 'The lookup checks a proposed name against supported extensions and can display registration information for domains already in use. It is useful during brand naming, before printing a campaign URL, or while investigating an existing site. Availability is a point-in-time result, not a reservation or purchase guarantee. Verify spelling, compare alternatives that are easy to pronounce, and confirm status directly with a registrar. For a company or product, research applicable trademark rights and social handles as well; an available domain does not by itself grant permission to use a brand.',
     example: 'A design studio can compare its preferred name across a country-code extension and a familiar global domain.',
     steps: ['Enter the exact proposed name.', 'Check relevant extensions and result status.', 'Review registration details when available.', 'Verify the final result with a registrar.'],
-  },
-  unit: {
-    heading: 'Convert a measurement without losing its context',
-    copy: 'The unit converter translates values between compatible measurements while keeping the selected category visible. It can help with a recipe, travel planning, a classroom exercise, or a quick comparison of product specifications. The result only makes sense when the source unit is correct: confusing millilitres with litres can produce a plausible but unsuitable number. Check the source and destination labels as carefully as the value. For construction, laboratory, medical, or other precision-sensitive work, verify the calculation and rounding against the governing standard.',
-    example: 'A home cook can convert a recipe temperature before using an oven with a different scale.',
-    steps: ['Select the measurement category.', 'Enter the original value and unit.', 'Choose a compatible destination unit.', 'Check the result and precision before use.'],
-    faqs: [
-      ['Which measurements are supported?', 'Choose among categories and units shown in the converter.'],
-      ['Can I convert temperature?', 'Select that category to check the available temperature units.'],
-      ['Why can rounded answers vary?', 'Displayed precision affects the final digits; retain the precision your task requires.'],
-      ['Is this suitable for engineering work?', 'Verify critical measurements against an authoritative standard.'],
-      ['Can I save a favorite conversion?', 'Use the favorite control if it is offered for the selected conversion.'],
-    ],
-  },
-  base64: {
-    heading: 'Inspect Base64 without confusing it with encryption',
-    copy: 'Base64 represents binary data using printable characters so it can travel through text-oriented formats. The encoder and decoder can help inspect a data URL, check an API fixture, or prepare a small asset for a test. The representation expands data and provides no confidentiality: anyone with the encoded string can decode it. Choose the operation, provide supported input, and verify the output against expectations. For large assets or secure transport, use a format and transfer method designed for that purpose instead of relying on Base64 as protection.',
-    example: 'A frontend developer can decode a test data URL to confirm the media type of an embedded image.',
-    steps: ['Choose text or file encode/decode mode.', 'Paste a value or select supported input.', 'Run the conversion and inspect the result.', 'Copy or download only after checking it.'],
-    faqs: [
-      ['Does Base64 protect private data?', 'No. It is reversible encoding, not encryption.'],
-      ['Can I encode a file?', 'Use the file workflow for supported types and sizes.'],
-      ['Why might decoding fail?', 'The value may be incomplete, malformed, or not valid Base64.'],
-      ['What is a data URL?', 'It can include a media type and encoded data inline.'],
-      ['Should I paste credentials here?', 'Avoid sharing secrets unless the data handling is understood and necessary.'],
-    ],
   },
   emi: {
     heading: 'Compare instalment scenarios before requesting a quote',
@@ -193,19 +137,6 @@ const SUPPLEMENTS = {
       ['Can speech be downloaded?', 'Use the audio export action if available for the selected voice.'],
       ['Will names always sound right?', 'No. Check names, acronyms, and specialized vocabulary by listening.'],
       ['Does speech output replace accessibility testing?', 'No. Review the full experience with appropriate assistive technology.'],
-    ],
-  },
-  resume: {
-    heading: 'Arrange career evidence for a particular application',
-    copy: 'The resume builder organizes work history, education, skills, and supporting sections into an application document. It can help create a first structured draft or maintain tailored versions for different roles. Strong entries describe contribution and outcome instead of listing duties alone; use accurate figures and avoid claims you cannot support. Choose a layout that keeps important information easy to scan, then compare section order with the vacancy. Export a PDF and inspect page breaks and links. A readable format helps presentation but cannot guarantee how an employer or screening system evaluates an application.',
-    example: 'A project coordinator can foreground measurable delivery results and reorder skills for a specific vacancy.',
-    steps: ['Add contact details and a concise summary.', 'Enter roles, achievements, education, and skills.', 'Choose a layout and check section order.', 'Export and proofread the PDF against the vacancy.'],
-    faqs: [
-      ['Can I edit resume sections?', 'Use the controls to add and revise sections supported by the chosen layout.'],
-      ['Can I tailor a version to one role?', 'Yes. Emphasize relevant experience and use accurate language from your background.'],
-      ['Does an ATS layout guarantee selection?', 'No. Employers and screening systems use different criteria.'],
-      ['Can I download a PDF?', 'Use the export action after checking the preview.'],
-      ['What should I proofread?', 'Check dates, links, role names, spelling, and page breaks.'],
     ],
   },
 };

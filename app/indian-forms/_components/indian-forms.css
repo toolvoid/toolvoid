@@ -84,9 +84,7 @@
 .indian-forms-page .faq details { border-top: 1px solid #e5eaf3; padding: 15px 0; }
 .indian-forms-page .faq summary { color: #172033; cursor: pointer; font-weight: 700; }
 .indian-forms-page .site-footer { border-top: 1px solid #dfe6f3; color: #69758c; font-size: .86rem; padding: 28px 0; }
-.indian-forms-page .keyword-section { color: #71809a; font-size: .82rem; line-height: 1.65; margin: 25px 8px 0; }
-.indian-forms-page .keyword-section p { margin: 0; }
-.indian-forms-page .keyword-section strong { color: #425472; }
+.indian-forms-page .seo-section a { color: #244da5; text-decoration: underline; }
 .indian-forms-page .supported-forms { border-top: 1px solid #dfe6f3; color: #61708a; font-size: .85rem; line-height: 1.75; margin-top: 28px; padding: 28px 8px 6px; }
 .indian-forms-page .supported-forms h2 { color: #1d2b45; font-size: 1.1rem; margin: 0 0 9px; }
 .indian-forms-page .supported-forms p { margin: 0; }

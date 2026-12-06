@@ -339,7 +339,7 @@ export default function ImageGenPage() {
       try {
         return JSON.parse(text);
       } catch {
-        return { error: text.slice(0, 200) || 'Invalid server response' };
+        return { error: 'The service returned an unexpected response. Please try again.' };
       }
     }
 
@@ -349,7 +349,7 @@ export default function ImageGenPage() {
       negPrompt:'', loading:false, currentImg:null,
       genTime:0, startTime:0, msgIdx:0, msgTimer:null,
       progressTimer:null, progressVal:0,
-      authenticated:false, authChecking:true, quota:{ used:0, remaining:null, limit:POLLINATIONS_FREE_LIMIT, reset:'Loading…' },
+      authenticated:false, authChecking:true, quotaError:'', quota:{ used:0, remaining:null, limit:POLLINATIONS_FREE_LIMIT, reset:'Loading…' },
       resetTime:'', activeThumb:-1, lastEngine:'', lastModel:'',
     };
 
@@ -419,6 +419,8 @@ export default function ImageGenPage() {
         const res = await fetch('/api/ai-quota?tool=image-generator', { cache: 'no-store' });
         const data = await readJsonSafe(res);
 
+        state.quotaError = res.status === 503 ? data.error : '';
+
         if (!res.ok) {
           const isAuthError = res.status === 401 || data?.requiresAuth;
           const fallbackLimit = POLLINATIONS_FREE_LIMIT;
@@ -428,7 +430,7 @@ export default function ImageGenPage() {
             used: 0,
             remaining: isAuthError ? 0 : fallbackLimit,
             limit: fallbackLimit,
-            reset: isAuthError ? (data.error || 'Connect your account to start') : (data.error || 'Could not load quota'),
+            reset: isAuthError ? (data.error || 'Connect your account to start') : (data.error || 'Could not load your daily limit'),
           };
           state.resetTime = state.quota.reset;
           updateTries();
@@ -448,7 +450,7 @@ export default function ImageGenPage() {
           used: 0,
           remaining: isSignedIn() ? fallbackLimit : 0,
           limit: fallbackLimit,
-          reset: 'Could not load quota',
+          reset: 'Could not load your daily limit',
         };
         state.resetTime = state.quota.reset;
         updateTries();
@@ -739,7 +741,7 @@ export default function ImageGenPage() {
       if (actRow) actRow.classList.add('show');
       if(genTimeEl) genTimeEl.textContent=`${elapsed}s`;
       if(overlayInfo) {
-        overlayInfo.innerHTML=`<span>Pollinations</span><span>Style: ${state.style}</span><span>${elapsed}s</span><span title="${escHtml(state.prompt)}">${state.prompt.slice(0,40)}${state.prompt.length>40?'…':''}</span>`;
+        overlayInfo.innerHTML=`<span>Style: ${state.style}</span><span>${elapsed}s</span><span title="${escHtml(state.prompt)}">${state.prompt.slice(0,40)}${state.prompt.length>40?'…':''}</span>`;
         
       }
     }
@@ -751,23 +753,26 @@ export default function ImageGenPage() {
       if (state.authChecking) {
         triesBadge.textContent='⏳ Checking account…';
         genBtn.disabled = true;
+      } else if (state.quotaError) {
+        triesBadge.textContent = state.quotaError;
+        genBtn.disabled = true;
       } else if (rem === null) {
-        triesBadge.textContent='Loading quota...';
+        triesBadge.textContent='Checking your daily limit…';
         genBtn.disabled = state.loading;
       } else if (!state.authenticated) {
         triesBadge.textContent='🔐 Connect your account to use Image Generator';
         genBtn.disabled = true;
       } else if (rem <= 0) {
         triesBadge.className += ' red';
-        triesBadge.textContent = `🔴 Pollinations limit reached · resets in ${reset}`;
+        triesBadge.textContent = `🔴 Daily image limit reached · resets in ${reset}`;
         genBtn.disabled = false;
       } else if (rem === 1) {
         triesBadge.className += ' yellow';
-        triesBadge.textContent = `⚠️ Pollinations: ${rem}/${limit} remaining today`;
+        triesBadge.textContent = `⚠️ ${rem} of ${limit} images left today`;
         genBtn.disabled = false;
       } else {
         triesBadge.className += ' green';
-        triesBadge.textContent = `✅ Pollinations: ${rem}/${limit} remaining today`;
+        triesBadge.textContent = `✅ ${rem} of ${limit} images left today`;
         genBtn.disabled = false;
       }
       if (usageGrid) {
@@ -833,7 +838,7 @@ export default function ImageGenPage() {
           body: JSON.stringify({ tool: 'image-generator' }),
         });
         const data = await readJsonSafe(res);
-        if (!res.ok) throw new Error(data.error || 'Could not update image quota');
+        if (!res.ok) throw new Error(data.error || 'Could not update your daily image allowance');
         state.authenticated = true;
         state.quota = data.quota;
         state.resetTime = data.quota.reset;
@@ -841,7 +846,7 @@ export default function ImageGenPage() {
         showToast(`+${amount} images added`);
         modal.style.display='none';
       } catch (err) {
-        showToast(err.message || 'Could not update image quota');
+        showToast(err.message || 'Could not update your daily image allowance');
       }
     }
 
@@ -904,7 +909,7 @@ export default function ImageGenPage() {
         <div className="ig-hero-glow" aria-hidden="true" />
         <div className="ig-hero-glow2" aria-hidden="true" />
         <div className="ig-hero-content">
-          <div className="ig-badge">Image Engine Active</div>
+          <div className="ig-badge">Text to image</div>
           <h1>AI Image Generator Online</h1>
           <p className="ig-hero-sub">Describe an image, choose its style and aspect ratio, and review the generated result.</p>
           <div className="ig-hero-actions">
@@ -982,7 +987,7 @@ export default function ImageGenPage() {
               <div id="ig-error" className="ig-error-box" style={{display:'none'}} />
 
               {/* Tries */}
-              <div id="ig-tries" className="ig-tries">⏳ Checking account…</div>
+              <div id="ig-tries" className="ig-tries" role="status" data-nosnippet><span className="loading-skeleton" aria-hidden="true" /></div>
               <div id="ig-usage" className="ig-usage-grid" aria-live="polite">
                 <div className="ig-usage-stat"><div className="ig-usage-k">Used Today</div><div className="ig-usage-v">-</div></div>
                 <div className="ig-usage-stat"><div className="ig-usage-k">Remaining</div><div className="ig-usage-v">-</div></div>
@@ -1062,12 +1067,12 @@ export default function ImageGenPage() {
           <p className="ig-sub">Everything you need to generate images from a text description.</p>
           <div className="ig-features-grid">
             {[
-              { icon:'🤖', title:'Pollinations Powered', desc:'Images are generated using Pollinations AI — a free, open image engine that creates high-quality visuals from your text descriptions.' },
+              { icon:'🤖', title:'Images from text', desc:'Describe the scene you want, including the subject, setting, and details.' },
               { icon:'🎨', title:'10 Art Styles',        desc:'From photorealistic renders to anime, oil paintings, watercolors, sketches and cinematic shots — one tool covers all.' },
               { icon:'💡', title:'Prompt Enhancer',      desc:'Type a basic idea and let AI expand it into a detailed, optimized prompt for dramatically better results.' },
               { icon:'📐', title:'4 Aspect Ratios',      desc:'Square, landscape, portrait, and standard — optimized for Instagram, YouTube, TikTok, and desktop wallpapers.' },
               { icon:'⬇', title:'Download', desc:'Use the download control to save the generated image as a PNG.' },
-              { icon:'🔒', title:'Prompt Request', desc:'Your image description and style choices are sent to Pollinations to create the image.' },
+              { icon:'🔒', title:'Prompt privacy', desc:'The image provider receives your description and style choices when you generate an image.' },
             ].map((f,i)=>(
               <article className="ig-feat-card" key={i}>
                 <div className="ig-feat-icon">{f.icon}</div>
@@ -1089,7 +1094,7 @@ export default function ImageGenPage() {
             {[
               { n:'01', icon:'✍️', title:'Write Your Idea',    desc:'Describe the image you want — be as specific or as simple as you like.' },
               { n:'02', icon:'🎨', title:'Set the Image Controls', desc:'Choose a style, mood, aspect ratio, and optional negative prompt.' },
-              { n:'03', icon:'🤖', title:'Generate Image', desc:'Select Generate Image to send your description and style choices to Pollinations.' },
+              { n:'03', icon:'🤖', title:'Generate Image', desc:'Select Generate Image, then review and download the result.' },
               { n:'04', icon:'⬇', title:'Review and Download', desc:'Inspect the preview, then use the PNG download control.' },
             ].map((s,i)=>(
               <div className="ig-step" key={i}>
@@ -1140,7 +1145,7 @@ export default function ImageGenPage() {
             {[
               { q:'How long can the image description be?', a:'Your description can be up to 500 characters long.' },
               { q:'Which aspect ratios are available?', a:'The controls list 1:1, 16:9, 9:16, and 4:3.' },
-              { q:'Where does my description go?', a:'Your description and style choices are sent to Pollinations to create the image. See the Privacy Policy for details.' },
+              { q:'Where does my description go?', a:'The image provider receives your description and style choices to create the image. See the Privacy Policy for details.' },
               { q:'How many images can I generate each day?', a:'You can generate 6 images a day. The limit resets at 5:30 AM IST (midnight UTC).' },
             ].map((f,i)=>(
               <div className="ig-faq-item" key={i}>

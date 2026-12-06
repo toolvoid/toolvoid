@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { auth } from '../../../auth'
-import { getQuota, LIMITS } from '../../../lib/quotaStore'
+import { getQuota, LIMITS, QUOTA_UNAVAILABLE_MESSAGE } from '../../../lib/quotaStore'
 
 export async function GET(request) {
   try {
@@ -20,6 +20,6 @@ export async function GET(request) {
     return NextResponse.json({ quota })
 
   } catch {
-    return NextResponse.json({ error: 'Could not load quota' }, { status: 500 })
+    return NextResponse.json({ error: QUOTA_UNAVAILABLE_MESSAGE }, { status: 503 })
   }
 }

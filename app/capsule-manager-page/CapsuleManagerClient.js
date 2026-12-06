@@ -6,9 +6,8 @@ const windowsDownload = 'https://github.com/toolvoid/toolvoid/releases/latest/do
 const steps = [
   {
     n: '01',
-    title: 'Get Your Free Gemini API Key',
+    title: 'Get a Gemini API Key',
     text: 'Go to aistudio.google.com → Sign in → Create API Key → Copy it',
-    note: 'Free tier resets every day — no credit card needed',
   },
   {
     n: '02',
@@ -32,13 +31,7 @@ const steps = [
   },
 ]
 
-const providers = [
-  ['Google Gemini', '✅ Yes', 'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', '15 RPM free'],
-  ['OpenAI', '❌ No', '—', 'gpt-4o-mini', 'Paid only'],
-  ['Anthropic Claude', '❌ No', '—', 'claude-haiku-4-5', 'Paid only'],
-  ['DeepSeek', '✅ Yes', 'deepseek-chat', 'deepseek-chat', 'Limited free credits'],
-  ['Groq', '✅ Yes', 'llama-3.3-70b', 'llama-3.3-70b', '30 RPM free'],
-]
+const providers = ['Google Gemini', 'OpenAI', 'Anthropic Claude', 'DeepSeek', 'Groq']
 
 export default function CapsuleManagerClient() {
   return (
@@ -65,18 +58,11 @@ export default function CapsuleManagerClient() {
         .cm-step-num{color:#a78bfa;font:800 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;margin-bottom:18px}
         .cm-step h3{font-size:17px;line-height:1.25;margin:0 0 10px;color:#fff}
         .cm-step p{margin:0;color:#aeb7c7;font-size:13px;line-height:1.55}
-        .cm-note{display:block;margin-top:10px;color:#c4b5fd;font-size:12px;line-height:1.45}
         .cm-download{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px}
         .cm-download .cm-btn{min-height:58px;font-size:16px;border-radius:14px}
         .cm-requirement{margin-top:14px;color:#8f9bad;font-size:14px}
-        .cm-badges{display:flex;flex-wrap:wrap;gap:10px}
+        .cm-badges{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none}
         .cm-badge{border:1px solid rgba(167,139,250,.32);background:rgba(167,139,250,.1);color:#ddd6fe;border-radius:999px;padding:10px 14px;font-weight:800}
-        .cm-table-wrap{overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.045)}
-        .cm-table{width:100%;border-collapse:collapse;min-width:760px}
-        .cm-table th,.cm-table td{padding:15px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
-        .cm-table th{color:#c4b5fd;background:rgba(167,139,250,.08);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-        .cm-table td{color:#d9deea}
-        .cm-table tr:last-child td{border-bottom:0}
         .cm-callout{margin-top:16px;color:#d8d1ff;background:rgba(167,139,250,.09);border:1px solid rgba(167,139,250,.24);border-radius:14px;padding:14px 16px;line-height:1.6}
         .cm-privacy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
         .cm-privacy-card{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);border-radius:14px;padding:18px;color:#d8deeb;line-height:1.55;font-weight:700}
@@ -108,7 +94,6 @@ export default function CapsuleManagerClient() {
                 <div className="cm-step-num">{step.n}</div>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
-                {step.note && <span className="cm-note">{step.note}</span>}
               </article>
             ))}
           </div>
@@ -131,10 +116,8 @@ export default function CapsuleManagerClient() {
             <h3 style={{fontSize: '20px', marginBottom: '12px', color: '#fff'}}>Installation Guide</h3>
             <div>
               <h4 style={{margin: '14px 0 8px', color: '#fff'}}>Linux Installation</h4>
-              <p>After downloading the AppImage, make it executable and run:</p>
-              <pre style={{background: 'rgba(255,255,255,.06)', padding: '12px 14px', borderRadius: '12px', overflowX: 'auto'}}>chmod +x ~/Downloads/capsule-manager-1.0.0.AppImage</pre>
-              <p>Launch it directly from terminal:</p>
-              <pre style={{background: 'rgba(255,255,255,.06)', padding: '12px 14px', borderRadius: '12px', overflowX: 'auto'}}>~/Downloads/capsule-manager-1.0.0.AppImage --no-sandbox</pre>
+              <p>Open your Downloads folder and right-click the downloaded app. In Properties, allow the file to run as a program, then double-click it to launch Capsule Manager.</p>
+              <p>For download and setup details, see the <a href="https://github.com/toolvoid/toolvoid/releases/latest">release notes</a>.</p>
             </div>
             <div>
               <h4 style={{margin: '14px 0 8px', color: '#fff'}}>Windows Installation</h4>
@@ -164,27 +147,10 @@ export default function CapsuleManagerClient() {
               <p className="cm-copy">For smart AI-generated summaries. Without it, raw capsules still work perfectly.</p>
             </div>
           </div>
-          <div className="cm-table-wrap">
-            <table className="cm-table">
-              <thead>
-                <tr>
-                  <th>Provider</th>
-                  <th>Free Tier</th>
-                  <th>Free Model</th>
-                  <th>Paid Model</th>
-                  <th>Limitations</th>
-                </tr>
-              </thead>
-              <tbody>
-                {providers.map(row => (
-                  <tr key={row[0]}>
-                    {row.map((cell, idx) => <td key={`${row[0]}-${idx}`}>{cell}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="cm-callout">For most users, Gemini free tier (gemini-3.5-flash-lite) is the best starting point — no credit card required.</p>
+          <ul className="cm-badges" aria-label="Summary providers">
+            {providers.map(provider => <li className="cm-badge" key={provider}>{provider}</li>)}
+          </ul>
+          <p className="cm-callout">Check your provider’s current pricing and usage limits before creating a key.</p>
         </div>
       </section>
 

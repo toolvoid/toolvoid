@@ -1,5 +1,15 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import FaqStructuredData from '../../components/FaqStructuredData';
+
+const FAQS = [
+  { q: "Which units can I convert?", a: "Convert length, mass, volume, temperature, area, speed, time, pressure, energy, and more." },
+  { q: "How are conversion results rounded?", a: "The converter uses standard factors and temperature formulas. The precision setting controls the number of decimal places shown." },
+  { q: "Can I use the converter offline?", a: "After the page loads, conversions run in your browser without an internet connection." },
+  { q: "How do I see multiple conversions at once?", a: "The All Conversions panel shows your input in every unit in the selected category." },
+  { q: "When should I use scientific notation?", a: "Turn on Sci to show very large or small values in scientific notation, such as 1.5 × 10⁶." },
+  { q: "Can I save favorite conversions or see recent ones?", a: "Use the star to save a conversion as a favorite. The tool also keeps your last 15 conversions in this browser." },
+];
 
 /* ─── CSS ─────────────────────────────────────────────────────────────── */
 const CSS = `
@@ -661,14 +671,6 @@ export default function UnitConverter() {
   const catList = Object.entries(UNITS).map(([id, d]) => ({ id, name: d.name, emoji: d.emoji }));
   const currentUnits = Object.entries(UNITS[category]?.units || {}).map(([k, v]) => ({ value: k, label: `${v.label} (${v.symbol})` }));
 
-  const FAQS = [
-    { q: 'Are all conversions accurate?', a: 'Yes. All conversions use precise multiplication factors stored directly in the source code. Temperature uses exact formulas (no rounding in the math). Results are formatted to your selected decimal precision.' },
-    { q: 'Does it work offline?', a: 'Completely. Unit Converter is 100% client-side JavaScript — no API calls, no server requests. It works entirely in your browser, even without an internet connection.' },
-    { q: 'Why are some temperature results different from other converters?', a: 'Scales like Delisle, Newton, Réaumur, and Rømer are historically accurate but rarely used today. Our formulas match the original definitions. Celsius, Fahrenheit, and Kelvin follow standard scientific conventions.' },
-    { q: 'How do I convert multiple units at once?', a: 'The "All Conversions" panel on the right shows your input value converted into every unit in the current category simultaneously — no extra clicks needed.' },
-    { q: 'What is scientific notation mode?', a: 'Toggle "Sci" to display results in scientific notation (e.g., 1.5 × 10⁶). Useful for very large or very small values like nanometers, light years, or electronvolts.' },
-    { q: 'Is my conversion history saved?', a: 'Yes — your last 15 conversions are saved to localStorage and persist across sessions. You can see them in the history section below the converter.' },
-  ];
 
   return (
     <>
@@ -698,8 +700,8 @@ export default function UnitConverter() {
           <div className="uc-hero-glow" aria-hidden="true" />
           <div className="uc-hero-glow-2" aria-hidden="true" />
           <div className="uc-hero-content">
-            <div className="uc-hero-badge">Zero API · Pure JavaScript Math</div>
-            <h1>Convert Anything.<br /><span className="accent">Instantly. Precisely.</span></h1>
+            <div className="uc-hero-badge">Runs in your browser</div>
+            <h1>Unit Converter</h1>
             <p className="uc-hero-sub">
               12 categories, 100+ units — all with live results as you type. Temperature, length, weight, speed, data, and more.
             </p>
@@ -929,6 +931,7 @@ export default function UnitConverter() {
             <div className="uc-section-label">❓ Questions</div>
             <h2 className="uc-section-title">Frequently Asked</h2>
             <p className="uc-section-sub" style={{ margin: '0 auto' }}>Everything about Unit Converter.</p>
+            <FaqStructuredData items={FAQS} />
             <div className="uc-faq-list" style={{ textAlign: 'left' }}>
               {FAQS.map((f, i) => (
                 <div key={i} className={`uc-faq-item${openFaq === i ? ' open' : ''}`}>

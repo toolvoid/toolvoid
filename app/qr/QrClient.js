@@ -1,5 +1,15 @@
 'use client';
 import { useEffect } from 'react';
+import FaqStructuredData from '../../components/FaqStructuredData';
+
+const FAQS = [
+  { q: "Is the QR code generator free?", a: "Yes. You can generate and download codes without an account or watermark." },
+  { q: "Does ToolVoid receive what I enter?", a: "Your browser creates the code on your device. Anyone who can scan a shared or printed code can read the information it contains." },
+  { q: "Which barcode formats are supported?", a: "The generator supports Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14, Pharmacode, and MSI Plessey." },
+  { q: "Can I update the link after printing the QR code?", a: "A printed code keeps the original link. Keep that address active or set up a redirect if the destination changes." },
+  { q: "How can I make sure a printed QR code scans?", a: "Use a dark code on a light background, leave a clear border, and scan a proof at the size and distance where people will use it." },
+  { q: "Should I export PNG or SVG?", a: "Use PNG for screens or documents at a fixed size. Use SVG when you need to enlarge the code for print." },
+];
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
@@ -709,10 +719,9 @@ export default function RQCodeGenerator() {
         <div className="qr-hero-glow" aria-hidden="true" />
         <div className="qr-hero-glow-2" aria-hidden="true" />
         <div className="qr-hero-content">
-          <div className="qr-hero-badge">Live Preview Engine Active</div>
+          <div className="qr-hero-badge">Live preview</div>
           <h1>
-            Generate Any Code.<br />
-            <span className="line-accent">Instantly. Beautifully.</span>
+            QR Code and Barcode Generator
           </h1>
           <p className="qr-hero-sub">
             QR codes, barcodes, fingerprint patterns &amp; encoded data — all with a live preview that updates as you type. No refresh. No waiting.
@@ -988,15 +997,9 @@ export default function RQCodeGenerator() {
             <h2 className="qr-section-title">Frequently Asked</h2>
             <p className="qr-section-sub" style={{ margin: '0 auto' }}>Everything you need to know about QR Code Generator.</p>
           </div>
+          <FaqStructuredData items={FAQS} />
           <div className="qr-faq-list">
-            {[
-              { q: 'Is QR Code Generator free to use?', a: 'Yes — completely free, with no account required, no hidden limits, and no watermarks on your exported codes.' },
-              { q: 'Does it send my data to any server?', a: 'Never. Everything runs entirely in your browser using client-side JavaScript. Your data never leaves your device, making it safe for sensitive information like passwords, private URLs, or internal codes.' },
-              { q: 'Which barcode formats are supported?', a: 'We support Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14, Pharmacode, and MSI Plessey — covering nearly every commercial use case from retail to logistics.' },
-              { q: 'Can I use the generated codes commercially?', a: 'Yes. Generated codes are yours to use in any context — commercial products, marketing materials, apps, or printed media. No attribution required.' },
-              { q: 'What is the maximum data size for QR codes?', a: 'QR codes can technically store up to ~2,953 bytes of binary data or 4,296 alphanumeric characters. For best scan reliability, keep content under 200 characters and use higher error correction levels for print.' },
-              { q: "What's the difference between PNG and SVG export?", a: 'PNG is a raster format — best for web display and digital use at fixed sizes. SVG is a vector format that scales to any size without quality loss, making it ideal for print, signage, and branded materials.' },
-            ].map((f, i) => (
+            {FAQS.map((f, i) => (
               <div className="qr-faq-item" key={i}>
                 <div className="qr-faq-q" role="button" tabIndex={0} aria-expanded="false">
                   {f.q}

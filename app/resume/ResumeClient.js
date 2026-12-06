@@ -8,6 +8,15 @@ import { TEMPLATES, TEMPLATE_CATEGORIES, EDITOR_SECTIONS, SAMPLE_RESUME } from '
 import { checkATS, calcProgress } from './lib/utils'
 import { ATSModal, KeywordModal } from './components/Modals'
 import Customizer from './components/Customizer'
+import FaqStructuredData from '../../components/FaqStructuredData';
+
+const FAQS = [
+  { q: "Is the ToolVoid resume builder free?", a: "Yes. You can create a resume and export it without an account or watermark." },
+  { q: "Where is my resume saved?", a: "Your progress is saved in this browser so you can return on the same device. ToolVoid does not receive your resume details." },
+  { q: "Which formats can I export?", a: "Download a PDF to send with applications. Export JSON to back up your resume or reopen it in another browser." },
+  { q: "How does the applicant tracking system (ATS) check work?", a: "It checks for common sections and contact details. Use the score as an editing checklist. Employers may use different screening criteria." },
+  { q: "How can I tailor a resume to a vacancy?", a: "Put the most relevant experience first, describe what you achieved, and use terms from the job description where they match your experience. Check links, dates, and page breaks in the PDF." },
+];
 
 // ─── CSS ─────────────────────────────────────────────────────────────────────
 const CSS = `
@@ -147,21 +156,13 @@ function LandingPage({ onStart }) {
     { icon:'🎯', title:'Keyword Optimizer', desc:'Paste any job description, extract required keywords, and see exactly which ones your resume is missing.' },
     { icon:'⬇️', title:'PDF & JSON Export', desc:'Export your resume as a high-quality PDF ready for job applications, or save as JSON to continue later.' },
     { icon:'🎨', title:'Full Customizer', desc:'Colors, fonts, spacing, section headers, skill styles — every visual detail is yours to control.' },
-    { icon:'🔒', title:'100% Private', desc:'Everything runs in your browser. Your data never leaves your device. No account required. Zero tracking.' },
+    { icon:'🔒', title:'100% Private', desc:'Your resume is saved in your browser. You can start without an account.' },
   ]
   const STEPS = [
     { n:'01', icon:'👤', title:'Fill Your Details', desc:'Work through 9 sections — personal info, experience, skills, projects and more.' },
     { n:'02', icon:'🎨', title:'Pick a Template', desc:'Choose from 50+ templates and customize colors, fonts, and layout to match your style.' },
     { n:'03', icon:'🤖', title:'Check ATS Score', desc:'Get instant feedback on how well your resume reads to automated screening systems.' },
     { n:'04', icon:'⬇️', title:'Export & Apply', desc:'Download as PDF instantly. No watermarks, no sign-up, no charge — completely free.' },
-  ]
-  const FAQS = [
-    { q:'Is ResumeForge free?', a:'Yes — completely free. No account, no hidden fees, no watermarks. Export unlimited PDFs at no cost.' },
-    { q:'Does it store my data anywhere?', a:'Never. Everything runs entirely in your browser. Your resume data never reaches any server. It\'s stored only in your browser\'s localStorage — private and offline-capable.' },
-    { q:'What makes these templates ATS-friendly?', a:'ATS systems prefer clean HTML structures, standard section headings, no tables or columns, and proper contact info. Our templates are built with these constraints in mind.' },
-    { q:'Can I save and come back later?', a:'Yes. Your progress is automatically saved to your browser\'s localStorage every time you make a change. Just revisit the same browser to continue.' },
-    { q:'What export formats are available?', a:'Currently PDF and JSON. PDF is print-ready and job-application-ready. JSON lets you save and restore your resume data across browsers.' },
-    { q:'How does the ATS score work?', a:'We check for completeness of key fields (email, phone, summary, experience, skills, education, LinkedIn) and weight them by importance to automated screening systems.' },
   ]
 
   const [openFaq, setOpenFaq] = useState(null);
@@ -177,7 +178,7 @@ function LandingPage({ onStart }) {
       <nav className="rf-nav">
         <div className="rf-logo">
           <span className="rf-logo-badge">RF</span>
-          ResumeForge
+          ToolVoid
         </div>
         <div className="rf-nav-right">
           <ul className="rf-nav-links">
@@ -206,8 +207,7 @@ function LandingPage({ onStart }) {
         <div className="rf-hero-content">
           <div className="rf-badge">⚡ Free Resume Builder — No Sign-Up Required</div>
           <h1>
-            Build Resumes That<br />
-            <span className="acc">Get You Hired.</span>
+            Resume Builder
           </h1>
           <p className="rf-hero-sub">
             50+ ATS-optimized templates, real-time preview, keyword optimizer, and PDF export — all free, all in your browser, all in under 5 minutes.
@@ -236,7 +236,7 @@ function LandingPage({ onStart }) {
       {/* FEATURES */}
       <section className="rf-sec rf-bg2" id="rf-features">
         <div className="rf-sec-inner">
-          <div className="rf-sec-label">✦ Why ResumeForge</div>
+          <div className="rf-sec-label">✦ Why ToolVoid</div>
           <h2 className="rf-sec-title">Everything You Need to Land the Job</h2>
           <p className="rf-sec-sub">Built for developers, designers, MBAs, and everyone in between.</p>
           <div className="rf-features">
@@ -279,7 +279,7 @@ function LandingPage({ onStart }) {
           <div className="rf-tmpl-scroll">
             {showcaseTemplates.map(([key, tmpl]) => (
               <div className="rf-tmpl-thumb" key={key} onClick={onStart}>
-                <div className="rf-tmpl-thumb-preview" style={{ background: '#fff', position: 'relative', height: 140 }}>
+                <div className="rf-tmpl-thumb-preview" data-nosnippet style={{ background: '#fff', position: 'relative', height: 140 }}>
                   <div style={{ transform: 'scale(0.25)', transformOrigin: 'top left', width: 794, pointerEvents: 'none', position: 'absolute', top: 0, left: 0 }}>
                     {renderTemplate(key, SAMPLE_RESUME, { sectionSpacing: 'compact' })}
                   </div>
@@ -331,7 +331,7 @@ function LandingPage({ onStart }) {
           <div style={{ flex: '1 1 320px' }}>
             <div className="rf-sec-label">🤖 ATS Intelligence</div>
             <h2 className="rf-sec-title">Beat the Bots Before They Read Your Resume</h2>
-            <p className="rf-sec-sub">Over 75% of resumes are rejected by ATS before a human ever sees them. ResumeForge&apos;s real-time ATS checker tells you exactly how to fix it.</p>
+            <p className="rf-sec-sub">Use the applicant tracking system (ATS) check to spot missing sections and contact details before you export.</p>
             <div style={{ marginTop:'2rem', display:'flex', flexDirection:'column', gap:'1rem' }}>
               {[
                 { icon:'📧', text:'Checks for email, phone, location, LinkedIn' },
@@ -352,7 +352,7 @@ function LandingPage({ onStart }) {
             <div style={{ background:'#0e0e1a', border:'1px solid rgba(255,107,107,0.2)', borderRadius:16, padding:'1.5rem', fontFamily:"'DM Mono',monospace" }}>
               <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:'1.2rem' }}>
                 {['#FF5F57','#FFBD2E','#28CA41'].map((c,i)=><span key={i} style={{width:10,height:10,borderRadius:'50%',background:c,display:'inline-block'}}/>)}
-                <span style={{ color:'rgba(255,255,255,0.3)', fontSize:'0.75rem', marginLeft:8 }}>ats_checker.js</span>
+                <span style={{ color:'rgba(255,255,255,0.3)', fontSize:'0.75rem', marginLeft:8 }}>Example resume check</span>
               </div>
               {[
                 { label:'✅ Email address', score:'+12', color:'#4ECDC4' },
@@ -383,8 +383,8 @@ function LandingPage({ onStart }) {
           <div style={{ textAlign: 'center' }}>
             <div className="rf-sec-label">❓ FAQ</div>
             <h2 className="rf-sec-title">Common Questions</h2>
-            <p className="rf-sec-sub" style={{ margin:'0 auto' }}>Everything you need to know about ResumeForge.</p>
           </div>
+          <FaqStructuredData items={FAQS} />
           <div className="rf-faq-list">
             {FAQS.map((f, i) => (
               <div className={`rf-faq-item ${openFaq === i ? 'open' : ''}`} key={i}>
@@ -400,32 +400,6 @@ function LandingPage({ onStart }) {
                 <div className="rf-faq-a">{f.a}</div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PRIVACY SECTION */}
-      <section className="rf-sec" id="rf-privacy">
-        <div className="rf-sec-inner" style={{ display:'flex', gap:'3rem', alignItems:'center', flexWrap:'wrap' }}>
-          <div style={{ flex:'1 1 200px', textAlign:'center' }}>
-            <div style={{ fontSize:'4rem', marginBottom:'1rem' }}>🔒</div>
-            <h3 style={{ fontFamily:"'Syne',sans-serif", fontSize:'1.3rem', fontWeight:800, marginBottom:'0.5rem' }}>Zero Data Stored</h3>
-            <p style={{ color:'#9494aa', fontSize:'0.9rem', lineHeight:1.6 }}>No servers. No databases. Nothing leaves your browser.</p>
-          </div>
-          <div style={{ flex:'1 1 200px', textAlign:'center' }}>
-            <div style={{ fontSize:'4rem', marginBottom:'1rem' }}>🚫</div>
-            <h3 style={{ fontFamily:"'Syne',sans-serif", fontSize:'1.3rem', fontWeight:800, marginBottom:'0.5rem' }}>No Sign-Up Ever</h3>
-            <p style={{ color:'#9494aa', fontSize:'0.9rem', lineHeight:1.6 }}>No account, no email, no verification. Just open and build.</p>
-          </div>
-          <div style={{ flex:'1 1 200px', textAlign:'center' }}>
-            <div style={{ fontSize:'4rem', marginBottom:'1rem' }}>💾</div>
-            <h3 style={{ fontFamily:"'Syne',sans-serif", fontSize:'1.3rem', fontWeight:800, marginBottom:'0.5rem' }}>Auto-Saves Locally</h3>
-            <p style={{ color:'#9494aa', fontSize:'0.9rem', lineHeight:1.6 }}>Your progress is saved to localStorage. Come back anytime.</p>
-          </div>
-          <div style={{ flex:'1 1 200px', textAlign:'center' }}>
-            <div style={{ fontSize:'4rem', marginBottom:'1rem' }}>🌐</div>
-            <h3 style={{ fontFamily:"'Syne',sans-serif", fontSize:'1.3rem', fontWeight:800, marginBottom:'0.5rem' }}>Works Offline</h3>
-            <p style={{ color:'#9494aa', fontSize:'0.9rem', lineHeight:1.6 }}>Once loaded, build your resume without internet. Export anytime.</p>
           </div>
         </div>
       </section>
@@ -656,9 +630,8 @@ function Builder({ onBack }) {
 
   if (!hydrated) return (
     <div style={{height:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'#0B0B0C'}}>
-      <div style={{textAlign:'center'}}>
-        <div style={{width:48,height:48,borderRadius:16,background:'linear-gradient(135deg,#FF6B6B,#FF8E53)',margin:'0 auto 12px',animation:'pulse 1.5s ease-in-out infinite'}}/>
-        <p style={{color:'rgba(255,255,255,0.3)',fontSize:14}}>Loading ResumeForge…</p>
+      <div aria-busy="true" aria-label="Resume editor">
+        <span className="loading-skeleton" aria-hidden="true" />
       </div>
     </div>
   )
@@ -675,7 +648,7 @@ function Builder({ onBack }) {
           <button onClick={onBack} style={{width:30,height:30,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',background:T.sub,border:`1px solid ${T.brd}`,color:T.mut,fontSize:14,cursor:'pointer'}} title="Back to home">←</button>
           <div style={{display:'flex',alignItems:'center',gap:8}}>
             <div style={{width:30,height:30,borderRadius:10,background:'linear-gradient(135deg,#FF6B6B,#FF8E53)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:'#fff',boxShadow:'0 3px 12px rgba(255,107,107,0.35)'}}>RF</div>
-            <span style={{fontSize:13,fontWeight:700,color:T.txt}}>ResumeForge</span>
+            <span style={{fontSize:13,fontWeight:700,color:T.txt}}>ToolVoid</span>
             {savedMsg && <span style={{fontSize:10,color:'#4ECDC4',fontWeight:600}}>✓ saved</span>}
           </div>
         </div>

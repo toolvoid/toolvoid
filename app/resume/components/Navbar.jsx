@@ -12,7 +12,7 @@ export default function Navbar({ data, canUndo, canRedo, onUndo, onRedo, onSampl
           RF
         </div>
         <div className="hidden sm:block">
-          <span className="text-sm font-semibold tracking-tight text-white/85">ResumeForge</span>
+          <span className="text-sm font-semibold tracking-tight text-white/85">ToolVoid</span>
           <span className="ml-1.5 text-[10px] text-white/22">Studio</span>
         </div>
       </div>

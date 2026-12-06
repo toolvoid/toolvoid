@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '60px 24px', color: '#f8fafc', fontFamily: 'Inter, sans-serif', lineHeight: '1.8' }}>
       <style>{`.content-link{color:#00FFB2;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.content-link:hover{color:#8fe7c8;text-decoration-thickness:2px}.content-link:focus-visible{color:#8fe7c8;outline:2px solid #00FFB2;outline-offset:3px;border-radius:2px}`}</style>
       <h1 style={{ fontSize: '42px', fontWeight: '800', marginBottom: '8px' }}>Privacy Policy</h1>
-      <p style={{ color: '#8b94a2', marginBottom: '40px', fontSize: '14px' }}>Last updated: 24 November 2026</p>
+      <p style={{ color: '#8b94a2', marginBottom: '40px', fontSize: '14px' }}>Last updated: 6 December 2026</p>
 
       <p style={{ color: '#9aa4b2' }}>This page explains what ToolVoid collects, what stays on your device, and which other services are involved. ToolVoid is run by Sparsh Pathak. You can reach me at <a className="content-link" href="mailto:hello@toolvoid.com">hello@toolvoid.com</a>.</p>
 
@@ -29,7 +29,7 @@ export default function PrivacyPolicy() {
         <li>Hashtag generator: your topic, platform, category and number of hashtags are sent to Google Gemini.</li>
         <li>Keyword generator: your topic, content type, audience, country and seed phrase are sent to Groq.</li>
         <li>Script generator: your topic and story options are sent to Google Gemini and Groq.</li>
-        <li>Image generator: your prompt and style choices are sent to Pollinations. Prompt improvement may use Google Gemini or Groq.</li>
+        <li>Image generator. Our <a className="content-link" href="https://pollinations.ai/">image generation provider</a> receives the description and style choices you submit. Google Gemini or Groq may receive the text when you improve a description.</li>
         <li>Domain checker: the domain you enter is sent to Google DNS, WhoisJSON, crt.sh and the proxy services cors.isomorphic-git.org and r.jina.ai. The checker also contacts the domain itself.</li>
       </ul>
       <p style={{ color: '#9aa4b2' }}>We do not save your prompts or results in our database. These companies have their own privacy policies, and we do not control how long they keep your input. Do not enter personal or secret information into AI tools.</p>

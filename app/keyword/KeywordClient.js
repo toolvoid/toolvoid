@@ -1,6 +1,16 @@
 'use client';
 import { useEffect } from 'react';
 import GoogleAuthButton from '../../components/GoogleAuthButton';
+import FaqStructuredData from '../../components/FaqStructuredData';
+
+const FAQS = [
+  { q: "Is the keyword generator free?", a: "Sign in with Google for 10 free generations per day." },
+  { q: "Are search volume and difficulty based on measured search data?", a: "The tool suggests keywords and estimates volume and difficulty. Verify promising phrases with Search Console, Keyword Planner, or current search results." },
+  { q: "What kinds of keywords does it suggest?", a: "It suggests broad terms, more specific long-tail phrases, related terms, and questions people might ask." },
+  { q: "What is a seed keyword?", a: "A seed keyword is an optional phrase that focuses your results. For example, use “home workouts” to narrow a broad fitness topic." },
+  { q: "How should I use related keyword ideas?", a: "Group phrases that answer the same reader question. Check the search results for the strongest ideas before choosing what to cover on each page." },
+  { q: "Can I export my keyword ideas?", a: "Download a CSV to review your ideas in a spreadsheet, or use Copy for Ads for a comma-separated list." },
+];
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
@@ -373,7 +383,7 @@ export default function KeywordPage() {
       country:'India', seed:'', loading:false,
       results:null, filteredResults:null,
       sortKey:'', sortDir:1, activeFilter:'all', searchQuery:'',
-      authenticated:false, quota:{ used:0, remaining:null, limit:10, reset:'Loading…' },
+      authenticated:false, quotaError: '', quota:{ used:0, remaining:null, limit:10, reset:'Loading…' },
       resetTime:'', msgIdx:0, msgTimer:null,
     };
 
@@ -413,6 +423,8 @@ export default function KeywordPage() {
         const res = await fetch('/api/ai-quota?tool=keyword-generator', { cache: 'no-store' });
         const data = await res.json();
 
+        state.quotaError = res.status === 503 ? data.error : '';
+
         if (!res.ok) {
           state.authenticated = false;
           state.quota = { used: 0, remaining: 0, limit: 10, reset: data.error || 'Connect your account to start' };
@@ -427,7 +439,7 @@ export default function KeywordPage() {
         updateTries();
       } catch {
         state.authenticated = false;
-        state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Could not load quota' };
+        state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Could not load your daily limit' };
         state.resetTime = state.quota.reset;
         updateTries();
       }
@@ -737,8 +749,11 @@ export default function KeywordPage() {
     function updateTries() {
       const { used, remaining: rem, limit, reset } = state.quota;
       triesBadge.className='kw-tries';
-      if (rem === null) {
-        triesBadge.textContent = 'Loading quota...';
+      if (state.quotaError) {
+        triesBadge.textContent = state.quotaError;
+        genBtn.disabled = true;
+      } else if (rem === null) {
+        triesBadge.textContent = 'Checking your daily limit…';
         genBtn.disabled = state.loading;
       } else if (!state.authenticated) {
         triesBadge.textContent = '🔐 Connect your account to start';
@@ -814,8 +829,8 @@ export default function KeywordPage() {
         <div className="kw-hero-glow2" aria-hidden="true" />
         <div className="kw-hero-content">
           <div className="kw-badge">AI-Powered SEO Keyword Engine Active</div>
-          <h1>Find Perfect<br /><span className="grad">SEO Keywords. Fast.</span></h1>
-          <p className="kw-hero-sub">Generate short-tail, long-tail, LSI, and question keywords with volume, difficulty, and intent data — powered by Groq AI.</p>
+          <h1>SEO Keyword Generator</h1>
+          <p className="kw-hero-sub">Explore broad terms, longer phrases, and common questions. Each suggestion includes estimated volume, difficulty, and search intent.</p>
           <div className="kw-hero-actions">
             <a href="#kw-generator" className="kw-btn-primary"><span>🔍 Start Researching</span></a>
             <a href="#kw-features" className="kw-btn-ghost"><span>See Features ↓</span></a>
@@ -875,7 +890,7 @@ export default function KeywordPage() {
 
               <div id="kw-error" className="kw-error-box" style={{display:'none'}} />
 
-              <div id="kw-tries" className="kw-tries green">Loading quota...</div>
+              <div id="kw-tries" className="kw-tries" role="status" data-nosnippet><span className="loading-skeleton" aria-hidden="true" /></div>
               <div id="kw-usage" className="kw-usage-grid" aria-live="polite">
                 <div className="kw-usage-stat"><div className="kw-usage-k">Used Today</div><div className="kw-usage-v">0</div></div>
                 <div className="kw-usage-stat"><div className="kw-usage-k">Remaining</div><div className="kw-usage-v">...</div></div>
@@ -991,7 +1006,7 @@ export default function KeywordPage() {
           <p className="kw-sub">Everything you need to research and target the right keywords — fast.</p>
           <div className="kw-features-grid">
             {[
-              { icon:'🤖', title:'Groq Llama AI',        desc:'Uses Llama 3.3 70B via Groq\'s ultra-fast inference to generate accurate, niche-specific keyword data in seconds.' },
+              { icon:'🤖', title:'Keyword Ideas', desc:'Get suggestions tailored to the topic, audience, and market you choose.' },
               { icon:'📊', title:'4 Keyword Types',       desc:'Short-tail, long-tail, LSI, and question keywords in one run — the complete keyword research package.' },
               { icon:'⭐', title:'Best Opportunities',    desc:'Automatically highlights high-volume, easy-difficulty keywords — your fastest path to ranking on page one.' },
               { icon:'📥', title:'CSV Export',            desc:'Download all keywords as a CSV with volume, difficulty, intent, and type columns — ready for your SEO tools.' },
@@ -1065,15 +1080,9 @@ export default function KeywordPage() {
             <h2 className="kw-title">Frequently Asked</h2>
             <p className="kw-sub" style={{margin:'0 auto'}}>Everything about the SEO Keyword Generator.</p>
           </div>
+          <FaqStructuredData items={FAQS} />
           <div className="kw-faq-list">
-            {[
-              { q:'Is this keyword data from real search engines?',    a:'The data is AI-estimated using Llama 3.3 70B\'s knowledge of SEO patterns. Volume is High/Medium/Low and difficulty is Easy/Medium/Hard. For exact search volume numbers, verify in Google Search Console or Ahrefs.' },
-              { q:'What is the difference between the keyword types?', a:'Short-tail are 1-2 word broad terms. Long-tail are specific 3-6 word phrases with clearer intent. LSI (Latent Semantic Indexing) are related terms that help search engines understand your topic context. Questions are how/what/why queries great for FAQ and featured snippet targeting.' },
-              { q:'What does keyword difficulty mean?',                a:'Easy means low competition — you can likely rank with good content alone. Medium requires quality content and some backlinks. Hard means you\'ll need strong domain authority and a solid link-building strategy.' },
-              { q:'Can I use the CSV with paid SEO tools?',            a:'Yes. The CSV format is compatible with most SEO tools. For Google Ads specifically, use the "Copy for Ads" button which formats keywords as a comma-separated list.' },
-              { q:'How accurate are the volume estimates?',            a:'Volume is estimated as High (10K+ monthly searches), Medium (1K–10K), or Low (under 1K). These are directional signals. For precise data, cross-reference with Google Keyword Planner or Ahrefs.' },
-              { q:'What is a seed keyword?',                           a:'A seed keyword is a specific term you want the AI to focus around. For example, if your topic is "fitness" and your seed is "home workout", all generated keywords will be closely related to home workouts specifically.' },
-            ].map((f,i)=>(
+            {FAQS.map((f, i)=>(
               <div className="kw-faq-item" key={i}>
                 <div className="kw-faq-q" role="button" tabIndex={0} aria-expanded="false">
                   {f.q}<span className="kw-faq-arrow">⌄</span>

@@ -8,7 +8,7 @@ export default function GoogleAuthButton({ compact = false }) {
   const { data: session, status } = useSession();
 
   if (status === 'loading') {
-    return <span className="ai-auth-chip">{compact ? 'Checking…' : 'Checking account…'}</span>;
+    return <span className="ai-auth-chip" aria-label="Account status" aria-busy="true"><span className="loading-skeleton" aria-hidden="true" /></span>;
   }
 
   if (!session?.user) {

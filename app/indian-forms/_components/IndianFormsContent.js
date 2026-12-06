@@ -1,8 +1,23 @@
 "use client";
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import FormPhotoCompressor from "./FormPhotoCompressor";
 import { FORMS } from "../_lib/formSpecs";
+
+const officialPortals = [
+  ['NEET (UG)', 'https://neet.nta.nic.in/'],
+  ['JEE Main', 'https://jeemain.nta.nic.in/'],
+  ['SSC', 'https://ssc.gov.in/'],
+  ['UPSC', 'https://www.upsc.gov.in/'],
+  ['SBI recruitment', 'https://sbi.bank.in/web/careers/current-openings'],
+  ['IBPS', 'https://www.ibps.in/'],
+  ['CUET (UG)', 'https://cuet.nta.nic.in/'],
+  ['Railway recruitment', 'https://www.rrbapply.gov.in/'],
+  ['PAN services', 'https://www.incometax.gov.in/iec/foportal/'],
+  ['Aadhaar services', 'https://uidai.gov.in/en/'],
+  ['Passport Seva', 'https://www.passportindia.gov.in/psp'],
+];
 
 export default function HomePage() {
   useEffect(() => {
@@ -49,7 +64,7 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <header className="hero">
         <div className="shell">
-          <p className="hero-brand">FORMREADY INDIA</p>
+          <p className="hero-brand">ToolVoid</p>
           <h1>Photo & signature files, ready for your application.</h1>
           <p>Get the right dimensions and file size for popular Indian exams, government forms, banking applications, and IDs.</p>
           <a href="#photo-compressor" className="hero-cta">Prepare a photo</a>
@@ -86,14 +101,17 @@ export default function HomePage() {
           <details><summary>Can I use this for NEET, JEE, SSC, UPSC, and banking forms?</summary><p>Yes. The tool includes common presets for these forms. Always check the notification for your current application cycle.</p></details>
           <details><summary>What happens after I upload a photo?</summary><p>You see the original file name and size, then a clear before-and-after result showing output pixels and file size before downloading.</p></details>
         </section>
-        <section className="keyword-section" aria-label="Popular photo resize searches">
-          <p><strong>Popular searches:</strong> Indian form photo compressor, photo resize for NEET UG, JEE Main photo size, SSC photo and signature resize, UPSC photo size, SBI PO photo resize, IBPS photo compressor, PAN card photo resize, passport size photo maker, Railway RRB photo size, Aadhaar photo update information, CUET photo resize, and online signature resize for government job applications.</p>
+        <section className="seo-section" aria-labelledby="official-notices">
+          <h2 id="official-notices">Photo and signature guides and official notices</h2>
+          <p>Use the <Link href="/guides/photo-signature-size-rules">photo and signature size guide</Link> to compare requirements. Check your current application notice before submitting.</p>
+          <ul>
+            {officialPortals.map(([label, href]) => <li key={label}><a href={href}>{label}</a></li>)}
+          </ul>
         </section>
         <section className="supported-forms" aria-labelledby="supported-forms-title">
           <h2 id="supported-forms-title">Supported Indian forms and exams</h2>
           <p>Our photo and signature presets cover {supportedForms}. Upload rules can vary by application cycle, so please verify the latest official notification before submitting your form.</p>
         </section>
-        <p><a href="/guides/photo-signature-size-rules">Photo and signature size rules for SBI PO, IBPS, SSC CGL, NEET and JEE Main</a></p>
       </div>
       
     </main>

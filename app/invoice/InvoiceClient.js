@@ -17,9 +17,8 @@ export default function InvoiceGenerator() {
     <div id="inv-root">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div id="inv-app">
-        <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:12,height:'100vh',color:'rgba(255,255,255,.4)',fontSize:14}}>
-          <div style={{width:20,height:20,border:'2px solid rgba(255,107,107,.2)',borderTopColor:'#FF6B6B',borderRadius:'50%',animation:'spin .8s linear infinite'}}/>
-          Loading Invoice Studio…
+        <div style={{display:'grid',placeItems:'center',height:'100vh'}} aria-busy="true" aria-label="Invoice editor">
+          <span className="loading-skeleton" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -147,7 +146,7 @@ function initApp() {
       dueDate:new Date(Date.now()+30*86400000).toISOString().split('T')[0],
       poNumber:'',paymentTerms:'Net 30',currency:'INR',currencySymbol:'₹',status:'draft',
       items:[{id:1,desc:'Professional Services',qty:1,rate:50000,tax:18}],
-      showTax:true,showDiscount:false,discountType:'percent',discountValue:10,
+      showTax:true,taxMode:'standard',showDiscount:false,discountType:'percent',discountValue:10,
       shipping:0,showShipping:false,roundOff:false,
       bankName:'',accountNo:'',ifsc:'',upiId:'',showBankDetails:true,
       notes:'Thank you for your business! Please make payment within the due date.',
@@ -189,13 +188,21 @@ function initApp() {
   }
 
   // ── Build pieces ────────────────────────────────────────────────────────────
+  function taxLabel() {
+    return state.taxMode === 'gst' ? 'GST' : 'Tax'
+  }
+
+  function taxIdLabel() {
+    return state.taxMode === 'gst' ? 'GSTIN' : 'Tax ID'
+  }
+
   function party(nm,em,ph,addr,city,gst,lbl) {
     return `<div class="inv-party">
       <h4>${lbl}</h4>
       <p class="party-name">${nm||'—'}</p>
       ${addr?`<p>${addr}</p>`:''}${city?`<p>${city}</p>`:''}
       ${em?`<p>${em}</p>`:''}${ph?`<p>${ph}</p>`:''}
-      ${gst?`<p style="font-size:11px;color:#aaa;margin-top:2px">GST: ${gst}</p>`:''}
+      ${gst?`<p style="font-size:11px;color:#aaa;margin-top:2px">${taxIdLabel()}: ${gst}</p>`:''}
     </div>`
   }
 
@@ -207,7 +214,7 @@ function initApp() {
           <th style="color:${state.accentColor};width:44%">#&nbsp;Description</th>
           <th style="color:${state.accentColor};text-align:center;width:10%">Qty</th>
           <th style="color:${state.accentColor};text-align:right;width:18%">Rate</th>
-          ${state.showTax?`<th style="color:${state.accentColor};text-align:center;width:10%">Tax</th>`:''}
+          ${state.showTax?`<th style="color:${state.accentColor};text-align:center;width:10%">${taxLabel()} %</th>`:''}
           <th style="color:${state.accentColor};text-align:right;width:18%">Amount</th>
         </tr>
       </thead>
@@ -227,7 +234,7 @@ function initApp() {
     const T=totals()
     return `<div class="inv-summary"><div class="inv-summary-box">
       <div class="inv-summary-row"><span class="label">Subtotal</span><span>${fmt(T.sub)}</span></div>
-      ${state.showTax?`<div class="inv-summary-row"><span class="label">Tax</span><span>${fmt(T.tax)}</span></div>`:''}
+      ${state.showTax?`<div class="inv-summary-row"><span class="label">${taxLabel()}</span><span>${fmt(T.tax)}</span></div>`:''}
       ${state.showDiscount?`<div class="inv-summary-row" style="color:#10B981"><span class="label">Discount</span><span>– ${fmt(T.disc)}</span></div>`:''}
       ${state.showShipping?`<div class="inv-summary-row"><span class="label">Shipping</span><span>${fmt(T.ship)}</span></div>`:''}
       <div class="inv-summary-row" style="border-top:2px solid ${state.accentColor};margin-top:4px">
@@ -289,7 +296,7 @@ function initApp() {
           <div style="font-size:12px;color:#888;margin-top:2px;line-height:1.8">
             ${[state.fromEmail,state.fromPhone,state.fromAddress,state.fromCity].filter(Boolean).join(' &middot; ')}
           </div>
-          ${state.fromGST?`<div style="font-size:11px;color:#aaa;margin-top:3px">GST: ${state.fromGST}</div>`:''}
+          ${state.fromGST?`<div style="font-size:11px;color:#aaa;margin-top:3px">${taxIdLabel()}: ${state.fromGST}</div>`:''}
         </div>
         <div style="text-align:right">
           <div style="font-size:34px;font-weight:900;color:${state.accentColor};font-family:'Space Grotesk',sans-serif;letter-spacing:-1px">INVOICE</div>
@@ -319,7 +326,7 @@ function initApp() {
           ${state.fromLogo?`<img src="${state.fromLogo}" alt="Business logo on classic invoice" style="max-height:46px;max-width:130px;object-fit:contain">`:''}
           <div>
             <div style="font-size:20px;font-weight:800;color:#1a1a2e;font-family:'Space Grotesk',sans-serif">${state.fromName||'Your Company'}</div>
-            ${state.fromGST?`<div style="font-size:11px;color:#aaa">GST: ${state.fromGST}</div>`:''}
+            ${state.fromGST?`<div style="font-size:11px;color:#aaa">${taxIdLabel()}: ${state.fromGST}</div>`:''}
             <div style="font-size:11px;color:#888">${[state.fromEmail,state.fromPhone].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
@@ -334,7 +341,7 @@ function initApp() {
           <div>
             <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#999;margin-bottom:6px">Bill To</div>
             <div style="font-weight:700;font-size:14px">${state.toName||'—'}</div>
-            <div style="color:#555;line-height:1.7">${[state.toAddress,state.toCity,state.toEmail,state.toGST?`GST: ${state.toGST}`:''].filter(Boolean).join('<br>')}</div>
+            <div style="color:#555;line-height:1.7">${[state.toAddress,state.toCity,state.toEmail,state.toGST?`${taxIdLabel()}: ${state.toGST}`:''].filter(Boolean).join('<br>')}</div>
           </div>
           <table style="font-size:13px;border-collapse:collapse;text-align:right">
             <tr><td style="color:#888;padding:3px 0 3px 20px">Invoice Date</td><td style="font-weight:600;padding-left:12px">${fmtDate(state.invoiceDate)}</td></tr>
@@ -395,7 +402,7 @@ function initApp() {
           ${state.fromLogo?`<img src="${state.fromLogo}" alt="Business logo on bold invoice" style="max-height:48px;max-width:140px;object-fit:contain;margin-bottom:8px;display:block;filter:brightness(0) invert(1)">`:''}
           <div style="font-size:24px;font-weight:900;color:#fff;font-family:'Space Grotesk',sans-serif;letter-spacing:-1px">${state.fromName||'Your Business'}</div>
           <div style="font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;line-height:1.7">${[state.fromAddress,state.fromCity,state.fromEmail,state.fromPhone].filter(Boolean).join(' · ')}</div>
-          ${state.fromGST?`<div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px">GST: ${state.fromGST}</div>`:''}
+          ${state.fromGST?`<div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px">${taxIdLabel()}: ${state.fromGST}</div>`:''}
         </div>
         <div style="text-align:right">
           <div style="font-size:52px;font-weight:900;color:rgba(255,255,255,.18);font-family:'Space Grotesk',sans-serif;line-height:1;letter-spacing:-3px">INV</div>
@@ -417,7 +424,7 @@ function initApp() {
             <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#999;margin-bottom:6px">Bill To</div>
             <div style="font-weight:700;font-size:13px">${state.toName||'—'}</div>
             <div style="font-size:12px;color:#666">${[state.toAddress,state.toCity,state.toEmail].filter(Boolean).join('<br>')}</div>
-            ${state.toGST?`<div style="font-size:11px;color:#aaa;margin-top:2px">GST: ${state.toGST}</div>`:''}
+            ${state.toGST?`<div style="font-size:11px;color:#aaa;margin-top:2px">${taxIdLabel()}: ${state.toGST}</div>`:''}
           </div>
         </div>
         ${table()}${summary()}${bank()}${notes()}
@@ -432,8 +439,18 @@ function initApp() {
   // ── Build editor ────────────────────────────────────────────────────────────
   function T(x) { const T=totals(); return x(T) }
 
+  function editorTotals() {
+    const total = totals()
+    return `
+      <div class="inv-total-row"><span>Subtotal</span><span>${fmt(total.sub)}</span></div>
+      ${state.showTax?`<div class="inv-total-row"><span>${taxLabel()}</span><span>${fmt(total.tax)}</span></div>`:''}
+      ${state.showDiscount?`<div class="inv-total-row discount-row"><span>Discount</span><span>– ${fmt(total.disc)}</span></div>`:''}
+      ${state.showShipping?`<div class="inv-total-row"><span>Shipping</span><span>${fmt(total.ship)}</span></div>`:''}
+      <div class="inv-total-row"><span>Total Due</span><span>${fmt(total.total)}</span></div>
+    `
+  }
+
   function editorHTML() {
-    const tot = totals()
     const cols = `2fr 0.7fr 1.1fr ${state.showTax?'0.8fr':''} 1fr 28px`
     return `
     <div class="inv-section">
@@ -468,7 +485,7 @@ function initApp() {
         <div class="inv-field"><label class="inv-label">Business Name</label><input class="inv-input" data-f="fromName" value="${state.fromName}" placeholder="Your Company Ltd"></div>
         <div class="inv-field"><label class="inv-label">Email</label><input class="inv-input" data-f="fromEmail" value="${state.fromEmail}" placeholder="hello@company.com"></div>
         <div class="inv-field"><label class="inv-label">Phone</label><input class="inv-input" data-f="fromPhone" value="${state.fromPhone}" placeholder="+91 98765 43210"></div>
-        <div class="inv-field"><label class="inv-label">GST / Tax No.</label><input class="inv-input" data-f="fromGST" value="${state.fromGST}" placeholder="22AAAAA0000A1Z5"></div>
+        <div class="inv-field"><label class="inv-label">GSTIN / Tax ID</label><input class="inv-input" data-f="fromGST" value="${state.fromGST}" placeholder="22AAAAA0000A1Z5"></div>
       </div>
       <div class="inv-field" style="margin-top:10px"><label class="inv-label">Address</label><input class="inv-input" data-f="fromAddress" value="${state.fromAddress}" placeholder="Street address"></div>
       <div class="inv-field" style="margin-top:10px"><label class="inv-label">City, State, Country</label><input class="inv-input" data-f="fromCity" value="${state.fromCity}" placeholder="Mumbai, Maharashtra, India"></div>
@@ -480,7 +497,7 @@ function initApp() {
         <div class="inv-field"><label class="inv-label">Client Name</label><input class="inv-input" data-f="toName" value="${state.toName}" placeholder="Client Company Ltd"></div>
         <div class="inv-field"><label class="inv-label">Email</label><input class="inv-input" data-f="toEmail" value="${state.toEmail}" placeholder="billing@client.com"></div>
         <div class="inv-field"><label class="inv-label">Phone</label><input class="inv-input" data-f="toPhone" value="${state.toPhone}" placeholder="+91 12345 67890"></div>
-        <div class="inv-field"><label class="inv-label">GST / Tax No.</label><input class="inv-input" data-f="toGST" value="${state.toGST}" placeholder="Client GST number"></div>
+        <div class="inv-field"><label class="inv-label">GSTIN / Tax ID</label><input class="inv-input" data-f="toGST" value="${state.toGST}" placeholder="Client GSTIN or tax ID"></div>
       </div>
       <div class="inv-field" style="margin-top:10px"><label class="inv-label">Address</label><input class="inv-input" data-f="toAddress" value="${state.toAddress}" placeholder="Client address"></div>
       <div class="inv-field" style="margin-top:10px"><label class="inv-label">City, State, Country</label><input class="inv-input" data-f="toCity" value="${state.toCity}" placeholder="Delhi, India"></div>
@@ -510,7 +527,7 @@ function initApp() {
     <div class="inv-section">
       <div class="inv-section-title">📦 Line Items</div>
       <div style="display:grid;grid-template-columns:${cols};gap:8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.3);padding:0 2px;margin-bottom:6px">
-        <span>Description</span><span>Qty</span><span>Rate</span>${state.showTax?'<span>Tax%</span>':''}<span style="text-align:right">Amount</span><span></span>
+        <span>Description</span><span>Qty</span><span>Rate</span>${state.showTax?`<span>${taxLabel()} %</span>`:''}<span style="text-align:right">Amount</span><span></span>
       </div>
       <div id="items-wrap">
         ${state.items.map((it,i)=>`
@@ -525,20 +542,22 @@ function initApp() {
       </div>
       <button class="inv-add-item" id="add-item">+ Add Line Item</button>
       <div style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap">
-        <label class="inv-toggle"><input type="checkbox" id="t-tax" ${state.showTax?'checked':''}>Tax</label>
+        <label class="inv-toggle"><input type="checkbox" id="t-tax" ${state.showTax?'checked':''}>Add tax</label>
         <label class="inv-toggle"><input type="checkbox" id="t-disc" ${state.showDiscount?'checked':''}>Discount</label>
         <label class="inv-toggle"><input type="checkbox" id="t-ship" ${state.showShipping?'checked':''}>Shipping</label>
         <label class="inv-toggle"><input type="checkbox" id="t-round" ${state.roundOff?'checked':''}>Round Off</label>
       </div>
       ${state.showDiscount?`<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:12px;color:rgba(255,255,255,.5);min-width:65px">Discount:</span><select class="inv-select" data-f="discountType" style="width:110px"><option value="percent" ${state.discountType==='percent'?'selected':''}>% Percent</option><option value="flat" ${state.discountType==='flat'?'selected':''}>Flat</option></select><input class="inv-input" data-f="discountValue" type="number" value="${state.discountValue}" style="width:90px"></div>`:''}
       ${state.showShipping?`<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><span style="font-size:12px;color:rgba(255,255,255,.5);min-width:65px">Shipping:</span><input class="inv-input" data-f="shipping" type="number" value="${state.shipping}" style="width:130px"></div>`:''}
-      <div class="inv-totals">
-        <div class="inv-total-row"><span>Subtotal</span><span>${fmt(tot.sub)}</span></div>
-        ${state.showTax?`<div class="inv-total-row"><span>Tax</span><span>${fmt(tot.tax)}</span></div>`:''}
-        ${state.showDiscount?`<div class="inv-total-row discount-row"><span>Discount</span><span>– ${fmt(tot.disc)}</span></div>`:''}
-        ${state.showShipping?`<div class="inv-total-row"><span>Shipping</span><span>${fmt(tot.ship)}</span></div>`:''}
-        <div class="inv-total-row"><span>Total Due</span><span>${fmt(tot.total)}</span></div>
-      </div>
+      ${state.showTax?`<div class="inv-field" style="margin-top:12px">
+        <label class="inv-label" for="tax-mode">Tax type</label>
+        <select class="inv-select" id="tax-mode">
+          <option value="standard" ${state.taxMode==='gst'?'':'selected'}>General tax</option>
+          <option value="gst" ${state.taxMode==='gst'?'selected':''}>GST (India)</option>
+        </select>
+        ${state.taxMode==='gst'?'<p style="font-size:12px;margin-top:6px">Enter the GST rate for each line item and add the applicable GSTINs in the business and client details.</p>':''}
+      </div>`:''}
+      <div class="inv-totals" id="inv-editor-totals">${editorTotals()}</div>
     </div>
 
     <div class="inv-section">
@@ -605,6 +624,8 @@ function initApp() {
   function previewOnly() {
     const sc = document.getElementById('inv-scale')
     if (sc) sc.innerHTML = invoiceDoc()
+    const editorSummary = document.getElementById('inv-editor-totals')
+    if (editorSummary) editorSummary.innerHTML = editorTotals()
   }
 
   // ── Bind ────────────────────────────────────────────────────────────────────
@@ -663,8 +684,22 @@ function initApp() {
       if (c) { state.currency=c.code; state.currencySymbol=c.symbol; previewOnly(); save() }
     });
 
+    G('tax-mode')?.addEventListener('change', e => {
+      state.taxMode = e.target.value
+      render(); save()
+    })
+
     // Toggles
-    [['t-tax','showTax'],['t-disc','showDiscount'],['t-ship','showShipping'],['t-round','roundOff'],['t-bank','showBankDetails'],['t-notes','showNotes'],['t-terms','showTerms']].forEach(([id,f]) => {
+    const toggles = [
+      ['t-tax', 'showTax'],
+      ['t-disc', 'showDiscount'],
+      ['t-ship', 'showShipping'],
+      ['t-round', 'roundOff'],
+      ['t-bank', 'showBankDetails'],
+      ['t-notes', 'showNotes'],
+      ['t-terms', 'showTerms'],
+    ]
+    toggles.forEach(([id,f]) => {
       G(id)?.addEventListener('change', e => { state[f]=e.target.checked; render(); save() })
     })
 
@@ -714,7 +749,7 @@ function initApp() {
         })
         jsPDFCls = window.jspdf?.jsPDF
       }
-      if (!jsPDFCls) { alert('jsPDF not loaded.'); return }
+      if (!jsPDFCls) { alert('The PDF download is unavailable. Try again.'); return }
 
       // Clone at 1:1
       const wrap = document.createElement('div')
