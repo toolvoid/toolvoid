@@ -125,8 +125,11 @@ function DownloadCard({ item, recommended }) {
       <h3><span className="ob-platform-icon" aria-hidden="true">{item.os === 'Linux' ? '◈' : item.os === 'Windows' ? '▦' : '⌘'}</span>{item.name}</h3>
       <span className="ob-version">Latest release</span>
       <p className="ob-size">{item.format}</p>
-      {item.os === 'macOS' && (
-        <p className="ob-size">This build hasn’t been tested on macOS. If you find a bug, please report it through our <Link href="/contact#feedback-form">feedback form</Link>.</p>
+      {(item.os === 'Windows' || item.os === 'macOS') && (
+        <p className="ob-size">
+          {item.os === 'macOS' && 'This build hasn’t been tested on macOS. '}
+          If you find a bug, please report it through our <Link href="/contact#feedback-form">feedback form</Link>.
+        </p>
       )}
       <a className="ob-btn primary" href={`${releasesUrl}/latest/download/${item.asset}`}>Download for {item.os}</a>
     </article>
