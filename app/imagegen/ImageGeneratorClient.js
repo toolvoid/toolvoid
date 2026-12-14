@@ -1,8 +1,8 @@
 'use client';
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
-import { useSession } from 'next-auth/react';
+import { useEffect } from 'react';
 import GoogleAuthButton from '../../components/GoogleAuthButton';
+import useAccountHistory, { isCurrentHistoryAccount, readAccountHistory, writeAccountHistory } from '../../components/useAccountHistory';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
@@ -316,22 +316,23 @@ const EXTRA_PACKAGES = {
 };
 
 export default function ImageGenPage() {
-  const { status } = useSession();
-  const authStatusRef = useRef(status);
+  const history = useAccountHistory(HIST_KEY);
+  return <ImageGenerator key={history.account?.key ?? history.status} {...history} />;
+}
 
-  useEffect(() => {
-    authStatusRef.current = status;
-  }, [status]);
-
+function ImageGenerator({ account, status, onSignOut }) {
   useEffect(() => {
     const root = document.getElementById('ig-root');
     if (!root) return;
 
-    const G = id => document.getElementById(id);
-    const isSignedIn = () => authStatusRef.current === 'authenticated';
-    function getHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); } catch { return []; } }
+    const controller = new AbortController();
+    const { signal } = controller;
+    const G = id => root.querySelector(`#${id}`);
+    const isActive = () => root.isConnected && !signal.aborted;
+    const isSignedIn = status === 'authenticated';
     function saveHistory(entry) {
-      try { const h=getHistory(); localStorage.setItem(HIST_KEY,JSON.stringify([entry,...h.filter(x=>x.ts!==entry.ts)].slice(0,3))); } catch {}
+      const history = readAccountHistory(account).filter(item => item.ts !== entry.ts);
+      writeAccountHistory(account, [entry, ...history].slice(0, 3));
     }
     async function readJsonSafe(res) {
       const text = await res.text();
@@ -401,7 +402,7 @@ export default function ImageGenPage() {
 
     async function refreshQuota() {
       const activeGenerator = getActiveGenerator();
-      if (authStatusRef.current === 'loading') {
+      if (status === 'loading') {
         state.authenticated = false;
         state.authChecking = true;
         state.quota = {
@@ -414,17 +415,31 @@ export default function ImageGenPage() {
         updateTries();
         return;
       }
+      if (!isSignedIn) {
+        state.authenticated = false;
+        state.authChecking = false;
+        state.quota = {
+          used: 0,
+          remaining: 0,
+          limit: POLLINATIONS_FREE_LIMIT,
+          reset: 'Connect your account to start',
+        };
+        state.resetTime = state.quota.reset;
+        updateTries();
+        return;
+      }
 
       try {
-        const res = await fetch('/api/ai-quota?tool=image-generator', { cache: 'no-store' });
+        const res = await fetch('/api/ai-quota?tool=image-generator', { cache: 'no-store', signal });
         const data = await readJsonSafe(res);
+        if (!isActive()) return;
 
         state.quotaError = res.status === 503 ? data.error : '';
 
         if (!res.ok) {
           const isAuthError = res.status === 401 || data?.requiresAuth;
           const fallbackLimit = POLLINATIONS_FREE_LIMIT;
-          state.authenticated = isAuthError ? false : isSignedIn();
+          state.authenticated = !isAuthError;
           state.authChecking = false;
           state.quota = {
             used: 0,
@@ -443,12 +458,13 @@ export default function ImageGenPage() {
         state.resetTime = data.quota.reset;
         updateTries();
       } catch {
+        if (!isActive()) return;
         const fallbackLimit = POLLINATIONS_FREE_LIMIT;
-        state.authenticated = isSignedIn();
+        state.authenticated = true;
         state.authChecking = false;
         state.quota = {
           used: 0,
-          remaining: isSignedIn() ? fallbackLimit : 0,
+          remaining: fallbackLimit,
           limit: fallbackLimit,
           reset: 'Could not load your daily limit',
         };
@@ -463,46 +479,11 @@ export default function ImageGenPage() {
       if (textarea.value.length>500) textarea.value=state.prompt;
       charCount.textContent = `${state.prompt.length}/500`;
       charCount.style.color = state.prompt.length>=460?'#f97316':'';
-    });
+    }, { signal });
 
     // ─── Style / Mood ────────────────────────────────────────────────────────
-    styleSel.addEventListener('change', ()=>{ state.style=styleSel.value; });
-    moodSel.addEventListener('change',  ()=>{ state.mood=moodSel.value; });
-    async function handleSessionChanged(event) {
-      const nextStatus = event?.detail?.status || 'unauthenticated';
-      if (nextStatus === 'loading') {
-        state.authenticated = false;
-        state.authChecking = true;
-        state.quota = {
-          used: 0,
-          remaining: 0,
-          limit: POLLINATIONS_FREE_LIMIT,
-          reset: 'Checking account…',
-        };
-        state.resetTime = state.quota.reset;
-        updateTries();
-        return;
-      }
-
-      const authenticated = nextStatus === 'authenticated';
-      if (!authenticated) {
-        state.authenticated = false;
-        state.authChecking = false;
-        state.quota = {
-          used: 0,
-          remaining: 0,
-          limit: POLLINATIONS_FREE_LIMIT,
-          reset: 'Connect your account to start',
-        };
-        state.resetTime = state.quota.reset;
-        updateTries();
-        return;
-      }
-      state.authenticated = true;
-      state.authChecking = false;
-      updateTries();
-      await refreshQuota();
-    }
+    styleSel.addEventListener('change', ()=>{ state.style=styleSel.value; }, { signal });
+    moodSel.addEventListener('change',  ()=>{ state.mood=moodSel.value; }, { signal });
 
     const handleWindowFocus = () => {
       refreshQuota();
@@ -511,9 +492,8 @@ export default function ImageGenPage() {
       if (!document.hidden) refreshQuota();
     };
 
-    window.addEventListener('ig-session-changed', handleSessionChanged);
-    window.addEventListener('focus', handleWindowFocus);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleWindowFocus, { signal });
+    document.addEventListener('visibilitychange', handleVisibilityChange, { signal });
 
     // ─── Ratio buttons ───────────────────────────────────────────────────────
     root.querySelectorAll('.ig-ratio-btn').forEach(btn=>{
@@ -521,12 +501,12 @@ export default function ImageGenPage() {
         root.querySelectorAll('.ig-ratio-btn').forEach(b=>b.classList.remove('active'));
         btn.classList.add('active');
         state.ratio = btn.dataset.ratio;
-      });
+      }, { signal });
     });
 
     // ─── Negative prompt toggle ──────────────────────────────────────────────
-    negToggle.addEventListener('click',()=>negArea.classList.toggle('open'));
-    negInput.addEventListener('input',()=>{ state.negPrompt=negInput.value; });
+    negToggle.addEventListener('click',()=>negArea.classList.toggle('open'), { signal });
+    negInput.addEventListener('input',()=>{ state.negPrompt=negInput.value; }, { signal });
 
     // ─── FAQ accordion ───────────────────────────────────────────────────────
     root.querySelectorAll('.ig-faq-q').forEach(q=>{
@@ -534,8 +514,8 @@ export default function ImageGenPage() {
         const item=q.closest('.ig-faq-item'), open=item.classList.contains('open');
         root.querySelectorAll('.ig-faq-item').forEach(i=>i.classList.remove('open'));
         if(!open) item.classList.add('open');
-      });
-      q.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();q.click();} });
+      }, { signal });
+      q.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();q.click();} }, { signal });
     });
 
     // ─── Modal ───────────────────────────────────────────────────────────────
@@ -545,28 +525,29 @@ export default function ImageGenPage() {
     const handleModalBackdrop = e => { if(e.target===modal) modal.style.display='none'; };
     const handleEscapeKey = e => { if(e.key==='Escape') modal.style.display='none'; };
 
-    G('ig-modal-cancel').addEventListener('click', handleModalCancel);
-    G('ig-modal-buy10').addEventListener('click', handleModalBuy10);
-    G('ig-modal-buy40').addEventListener('click', handleModalBuy40);
-    modal.addEventListener('click', handleModalBackdrop);
-    document.addEventListener('keydown', handleEscapeKey);
+    G('ig-modal-cancel').addEventListener('click', handleModalCancel, { signal });
+    G('ig-modal-buy10').addEventListener('click', handleModalBuy10, { signal });
+    G('ig-modal-buy40').addEventListener('click', handleModalBuy40, { signal });
+    modal.addEventListener('click', handleModalBackdrop, { signal });
+    document.addEventListener('keydown', handleEscapeKey, { signal });
 
 
     // ─── Generate button ─────────────────────────────────────────────────────
-    genBtn.addEventListener('click',()=>generate());
+    genBtn.addEventListener('click',()=>generate(), { signal });
 
     // ─── Action buttons ──────────────────────────────────────────────────────
-    G('ig-btn-dl').addEventListener('click', downloadImage);
-    G('ig-btn-dl-main').addEventListener('click', downloadImage);
-    G('ig-btn-regen').addEventListener('click',()=>{ generate(); });
-    G('ig-btn-var').addEventListener('click',()=>{ generate(true); });
-    G('ig-btn-share').addEventListener('click', shareImage);
+    G('ig-btn-dl').addEventListener('click', downloadImage, { signal });
+    G('ig-btn-dl-main').addEventListener('click', downloadImage, { signal });
+    G('ig-btn-regen').addEventListener('click',()=>{ generate(); }, { signal });
+    G('ig-btn-var').addEventListener('click',()=>{ generate(true); }, { signal });
+    G('ig-btn-share').addEventListener('click', shareImage, { signal });
 
     // ─── Enhance prompt ──────────────────────────────────────────────────────
-    enhanceBtn.addEventListener('click', enhancePrompt);
+    enhanceBtn.addEventListener('click', enhancePrompt, { signal });
 
     // ─── MAIN GENERATE ───────────────────────────────────────────────────────
     async function generate(isVariation=false) {
+      if (state.loading) return;
       if (!state.prompt.trim()) { showError('Please describe the image you want'); return; }
       if (!state.authenticated) { showError('Connect your account to use Image Generator'); return; }
       if (state.quota.remaining <= 0) {
@@ -595,13 +576,16 @@ export default function ImageGenPage() {
           method:'POST',
           headers:{'Content-Type':'application/json'},
           body: JSON.stringify(body),
+          signal,
         });
 
         const data = await readJsonSafe(res);
+        if (!isActive()) return;
 
         if (res.status===401 || data.requiresAuth) {
           state.authenticated = false;
           await refreshQuota();
+          if (!isActive()) return;
           throw new Error(data.error || 'Connect your account to use this tool');
         }
         if (res.status===429 && data.quota?.remaining === 0) {
@@ -616,6 +600,10 @@ export default function ImageGenPage() {
           return;
         }
         if (!res.ok) throw new Error('Could not generate the image. Please try again.');
+        if (account?.key && !await isCurrentHistoryAccount(account, signal)) {
+          throw new Error('Your account changed or could not be verified. Please try again.');
+        }
+        if (!isActive()) return;
 
         const elapsed = ((Date.now()-state.startTime)/1000).toFixed(1);
         state.genTime = elapsed;
@@ -629,14 +617,17 @@ export default function ImageGenPage() {
           state.resetTime = data.quota.reset;
         }
         updateTries();
-        saveHistory({ b64: data.imageBase64, style: state.style, prompt: state.prompt.trim(), ts: Date.now() });
+        saveHistory({ b64: data.imageBase64, style: body.style, prompt: body.prompt, ts: Date.now() });
         renderHistory();
 
       } catch(err) {
+        if (!isActive()) return;
         showError(err instanceof TypeError ? 'Could not connect. Please try again.' : err.message);
         showPlaceholder();
       } finally {
-        stopMsgCycle(); stopProgress(); setLoading(false);
+        if (isActive()) {
+          stopMsgCycle(); stopProgress(); setLoading(false);
+        }
       }
     }
 
@@ -651,15 +642,17 @@ export default function ImageGenPage() {
           method:'POST',
           headers:{'Content-Type':'application/json'},
           body: JSON.stringify({ enhanceOnly: true, prompt: state.prompt.trim() }),
+          signal,
         });
         const data = await readJsonSafe(res);
+        if (!isActive()) return;
         if (data.enhanced) {
           textarea.value = data.enhanced.slice(0,500);
           state.prompt = textarea.value;
           charCount.textContent = `${state.prompt.length}/500`;
           showToast('✨ Prompt enhanced!');
         }
-      } catch { showToast('Could not enhance — try again'); }
+      } catch { if (isActive()) showToast('Could not enhance — try again'); }
       finally {
         enhanceBtn.disabled = false;
         enhanceBtn.innerHTML = '💡 Enhance Prompt';
@@ -742,9 +735,15 @@ export default function ImageGenPage() {
       const actRow = G('ig-img-actions-row');
       if (actRow) actRow.classList.add('show');
       if(genTimeEl) genTimeEl.textContent=`${elapsed}s`;
-      if(overlayInfo) {
-        overlayInfo.innerHTML=`<span>Style: ${state.style}</span><span>${elapsed}s</span><span title="${escHtml(state.prompt)}">${state.prompt.slice(0,40)}${state.prompt.length>40?'…':''}</span>`;
-        
+      if (overlayInfo) {
+        const details = [`Style: ${state.style}`, `${elapsed}s`, state.prompt.slice(0, 40) + (state.prompt.length > 40 ? '…' : '')];
+        const labels = details.map(detail => {
+          const label = document.createElement('span');
+          label.textContent = detail;
+          return label;
+        });
+        labels[2].title = state.prompt;
+        overlayInfo.replaceChildren(...labels);
       }
     }
 
@@ -788,23 +787,28 @@ export default function ImageGenPage() {
 
     // ─── Image History ────────────────────────────────────────────────────────
     function renderHistory() {
-      const h=getHistory();
-      if(!h.length){histSection.classList.remove('show');return;}
-      histSection.classList.add('show');
-      histRow.innerHTML=h.map((item,i)=>`<img class="ig-thumb${i===0?' active':''}" src="data:image/png;base64,${item.b64}" data-i="${i}" alt="History ${i+1}" loading="lazy"/>`).join('');
-      histRow.querySelectorAll('.ig-thumb').forEach(th=>{
-        th.addEventListener('click',()=>{
-          const item=h[parseInt(th.dataset.i)];
-          showImage(item.b64,'–');
+      const history = readAccountHistory(account);
+      histSection.classList.toggle('show', history.length > 0);
+      histRow.replaceChildren(...history.map((item, i) => {
+        const thumb = document.createElement('img');
+        thumb.className = i === 0 ? 'ig-thumb active' : 'ig-thumb';
+        thumb.src = `data:image/png;base64,${item.b64}`;
+        thumb.alt = `History ${i + 1}`;
+        thumb.loading = 'lazy';
+        thumb.addEventListener('click', () => {
+          if (state.loading) return;
           state.currentImg=item.b64;
           state.style=item.style;
+          styleSel.value=item.style;
           textarea.value=item.prompt;
           state.prompt=item.prompt;
           charCount.textContent=`${item.prompt.length}/500`;
+          showImage(item.b64,'–');
           histRow.querySelectorAll('.ig-thumb').forEach(t=>t.classList.remove('active'));
-          th.classList.add('active');
-        });
-      });
+          thumb.classList.add('active');
+        }, { signal });
+        return thumb;
+      }));
     }
 
     // ─── Download ─────────────────────────────────────────────────────────────
@@ -870,26 +874,14 @@ export default function ImageGenPage() {
       if(toastTimer) clearTimeout(toastTimer);
       toastTimer=setTimeout(()=>toast.classList.remove('show'),2500);
     }
-    function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
     return () => {
-      window.removeEventListener('ig-session-changed', handleSessionChanged);
-      window.removeEventListener('focus', handleWindowFocus);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      G('ig-modal-cancel')?.removeEventListener('click', handleModalCancel);
-      G('ig-modal-buy10')?.removeEventListener('click', handleModalBuy10);
-      G('ig-modal-buy40')?.removeEventListener('click', handleModalBuy40);
-      modal?.removeEventListener('click', handleModalBackdrop);
-      document.removeEventListener('keydown', handleEscapeKey);
+      controller.abort();
+      stopMsgCycle();
+      stopProgress();
+      clearTimeout(toastTimer);
     };
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    window.dispatchEvent(new CustomEvent('ig-session-changed', {
-      detail: { status },
-    }));
-  }, [status]);
+  }, [account, status]);
 
   return (
     <div id="ig-root" className="ig-root">
@@ -903,7 +895,7 @@ export default function ImageGenPage() {
       >
         ← Back
       </button>
-      <div id="ig-auth-wrap" style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, maxWidth: 'calc(100vw - 7.5rem)', display: 'flex', justifyContent: 'flex-end' }}><GoogleAuthButton compact /></div>
+      <div id="ig-auth-wrap" style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, maxWidth: 'calc(100vw - 7.5rem)', display: 'flex', justifyContent: 'flex-end' }}><GoogleAuthButton compact onSignOut={onSignOut} /></div>
 
       {/* ── HERO ── */}
       <section className="ig-hero">

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import GoogleAuthButton from '../../components/GoogleAuthButton';
+import useAccountHistory, { isCurrentHistoryAccount, readAccountHistory, writeAccountHistory } from '../../components/useAccountHistory';
 import FaqStructuredData from '../../components/FaqStructuredData';
 
 const FAQS = [
@@ -353,11 +354,16 @@ const HIST_KEY      = 'kw_history_v1';
 const TRIES_KEY     = 'kw_tries_v1';
 
 export default function KeywordPage() {
+  const history = useAccountHistory(HIST_KEY);
+  return <KeywordGenerator key={history.account?.key ?? history.status} {...history} />;
+}
+
+function KeywordGenerator({ account, status, onSignOut }) {
   useEffect(() => {
     const root = document.getElementById('kw-root');
     if (!root) return;
 
-    const G = id => document.getElementById(id);
+    const G = id => root.querySelector(`#${id}`);
     const todayPT = () => new Date().toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' });
 
     // ─── localStorage helpers ────────────────────────────────────────────────
@@ -369,14 +375,6 @@ export default function KeywordPage() {
       const n={used:(cur.used||0)+1,date:todayPT()};
       localStorage.setItem(TRIES_KEY,JSON.stringify(n)); return n;
     }
-    function getHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); } catch { return []; } }
-    function saveHistory(topic) {
-      try {
-        const h = getHistory().filter(x=>x!==topic);
-        localStorage.setItem(HIST_KEY, JSON.stringify([topic,...h].slice(0,5)));
-      } catch {}
-    }
-
     // ─── State ───────────────────────────────────────────────────────────────
     let state = {
       topic:'', contentType:'Blog Post', audience:'General Public',
@@ -414,14 +412,24 @@ export default function KeywordPage() {
     if (!topicInput) return;
     const controller = new AbortController();
     const { signal } = controller;
+    const isActive = () => root.isConnected && !signal.aborted;
 
     refreshQuota();
     renderHistory();
 
     async function refreshQuota() {
+      if (status === 'loading') return;
+      if (status !== 'authenticated') {
+        state.authenticated = false;
+        state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Connect your account to start' };
+        updateTries();
+        return;
+      }
+
       try {
-        const res = await fetch('/api/ai-quota?tool=keyword-generator', { cache: 'no-store' });
+        const res = await fetch('/api/ai-quota?tool=keyword-generator', { cache: 'no-store', signal });
         const data = await res.json();
+        if (!isActive()) return;
 
         state.quotaError = res.status === 503 ? data.error : '';
 
@@ -438,6 +446,7 @@ export default function KeywordPage() {
         state.resetTime = data.quota.reset;
         updateTries();
       } catch {
+        if (!isActive()) return;
         state.authenticated = false;
         state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Could not load your daily limit' };
         state.resetTime = state.quota.reset;
@@ -451,11 +460,11 @@ export default function KeywordPage() {
       if (topicInput.value.length>200) topicInput.value=state.topic;
       charCount.textContent = `${state.topic.length}/200`;
       charCount.style.color = state.topic.length>=180?'#f97316':'';
-    });
-    ctSel.addEventListener('change',      ()=>{ state.contentType=ctSel.value; });
-    audSel.addEventListener('change',     ()=>{ state.audience=audSel.value; });
-    countrySel.addEventListener('change', ()=>{ state.country=countrySel.value; });
-    if (seedInput) seedInput.addEventListener('input', ()=>{ state.seed=seedInput.value; });
+    }, { signal });
+    ctSel.addEventListener('change',      ()=>{ state.contentType=ctSel.value; }, { signal });
+    audSel.addEventListener('change',     ()=>{ state.audience=audSel.value; }, { signal });
+    countrySel.addEventListener('change', ()=>{ state.country=countrySel.value; }, { signal });
+    if (seedInput) seedInput.addEventListener('input', ()=>{ state.seed=seedInput.value; }, { signal });
 
 
     // ─── FAQ ─────────────────────────────────────────────────────────────────
@@ -464,21 +473,21 @@ export default function KeywordPage() {
         const item=q.closest('.kw-faq-item'), open=item.classList.contains('open');
         root.querySelectorAll('.kw-faq-item').forEach(i=>i.classList.remove('open'));
         if(!open) item.classList.add('open');
-      });
-      q.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();q.click();} });
+      }, { signal });
+      q.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();q.click();} }, { signal });
     });
 
     // ─── Modal ───────────────────────────────────────────────────────────────
-    G('kw-modal-cancel').addEventListener('click',  ()=>modal.style.display='none');
-    G('kw-modal-upgrade').addEventListener('click', ()=>modal.style.display='none');
-    modal.addEventListener('click', e=>{ if(e.target===modal) modal.style.display='none'; });
-    document.addEventListener('keydown', e=>{ if(e.key==='Escape') modal.style.display='none'; });
+    G('kw-modal-cancel').addEventListener('click',  ()=>modal.style.display='none', { signal });
+    G('kw-modal-upgrade').addEventListener('click', ()=>modal.style.display='none', { signal });
+    modal.addEventListener('click', e=>{ if(e.target===modal) modal.style.display='none'; }, { signal });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') modal.style.display='none'; }, { signal });
 
     // ─── Search filter ────────────────────────────────────────────────────────
     searchInput.addEventListener('input', ()=>{
       state.searchQuery = searchInput.value.toLowerCase();
       applyFilters();
-    });
+    }, { signal });
 
     // ─── Intent filter buttons ────────────────────────────────────────────────
     root.querySelectorAll('.kw-filter-btn').forEach(btn=>{
@@ -487,7 +496,7 @@ export default function KeywordPage() {
         btn.classList.add('active');
         state.activeFilter = btn.dataset.filter;
         applyFilters();
-      });
+      }, { signal });
     });
 
     // ─── Sort columns ─────────────────────────────────────────────────────────
@@ -499,13 +508,14 @@ export default function KeywordPage() {
         root.querySelectorAll('.kw-table th').forEach(t=>t.classList.remove('sorted'));
         th.classList.add('sorted');
         applyFilters();
-      });
+      }, { signal });
     });
 
     // ─── GENERATE ────────────────────────────────────────────────────────────
     genBtn.addEventListener('click', generate, { signal });
 
     async function generate() {
+      if (state.loading) return;
       if (!state.topic.trim()) { showError('Please enter a topic first'); return; }
       if (!state.authenticated) { showError('Connect your account to use Keyword Generator'); return; }
       if (state.quota.remaining <= 0) { showModal(); return; }
@@ -515,24 +525,26 @@ export default function KeywordPage() {
       startMsgCycle();
 
       try {
+        const request = {
+          topic: state.topic.trim(),
+          contentType: state.contentType,
+          audience: state.audience,
+          country: state.country,
+          seed: state.seed.trim(),
+        };
         const res = await fetch('/api/generate-keywords', {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({
-            topic: state.topic.trim(),
-            contentType: state.contentType,
-            audience: state.audience,
-            country: state.country,
-            seed: state.seed.trim(),
-          }),
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+          signal,
         });
-
         const data = await res.json();
+        if (!isActive()) return;
 
         if (res.status===401 || data.requiresAuth) {
           state.authenticated = false;
           await refreshQuota();
-          showError('Sign in with Google to generate keywords.');
+          if (isActive()) showError('Sign in with Google to generate keywords.');
           return;
         }
         if (res.status === 429) {
@@ -551,6 +563,14 @@ export default function KeywordPage() {
           return;
         }
         if (!res.ok) throw new Error();
+        if (account?.key && !await isCurrentHistoryAccount(account, signal)) {
+          if (isActive()) {
+            showError('Your account changed or could not be verified. Please try again.');
+            placeholder.style.display = '';
+          }
+          return;
+        }
+        if (!isActive()) return;
 
         state.results = data.keywords;
         if (data.quota) {
@@ -558,15 +578,20 @@ export default function KeywordPage() {
           state.resetTime = data.quota.reset;
         }
         updateTries();
-        saveHistory(state.topic.trim());
+        const history = readAccountHistory(account).filter(topic => topic !== request.topic);
+        writeAccountHistory(account, [request.topic, ...history].slice(0, 5));
         renderHistory();
         applyFilters();
         renderResults();
 
       } catch {
+        if (!isActive()) return;
         showError('Could not generate keywords. Please try again.');
       } finally {
-        stopMsgCycle(); setLoading(false);
+        if (isActive()) {
+          stopMsgCycle();
+          setLoading(false);
+        }
       }
     }
 
@@ -738,7 +763,7 @@ export default function KeywordPage() {
     G('kw-btn-copy-all').addEventListener('click',()=>{
       const kws = getAllKeywords().map(k=>k.keyword).join('\n');
       copyText(kws); showToast('✓ All keywords copied!');
-    });
+    }, { signal });
     G('kw-btn-csv').addEventListener('click',()=>{
       const rows = getAllKeywords();
       const csv = ['keyword,volume,difficulty,intent,type', ...rows.map(k=>`"${k.keyword}","${k.volume}","${k.difficulty}","${k.intent}","${k.type}"`)].join('\n');
@@ -747,11 +772,11 @@ export default function KeywordPage() {
       const a = document.createElement('a'); a.href=url; a.download=`keywords-${Date.now()}.csv`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('✓ CSV downloaded!');
-    });
+    }, { signal });
     G('kw-btn-ads').addEventListener('click',()=>{
       const kws = getAllKeywords().map(k=>k.keyword).join(', ');
       copyText(kws); showToast('✓ Copied for Google Ads!');
-    });
+    }, { signal });
 
     // ─── Tries ───────────────────────────────────────────────────────────────
     function updateTries() {
@@ -780,16 +805,16 @@ export default function KeywordPage() {
 
     // ─── History ──────────────────────────────────────────────────────────────
     function renderHistory() {
-      const h=getHistory();
-      if(!h.length){ histWrap.style.display='none'; return; }
-      histWrap.style.display='';
-      histChips.innerHTML=h.map((t,i)=>`<button class="kw-hist-chip" data-i="${i}"><span>🕐</span><span>${escHtml(t)}</span></button>`).join('');
+      const history = readAccountHistory(account);
+      histWrap.style.display = history.length ? '' : 'none';
+      histChips.innerHTML=history.map((t,i)=>`<button class="kw-hist-chip" data-i="${i}"><span>🕐</span><span>${escHtml(t)}</span></button>`).join('');
       histChips.querySelectorAll('.kw-hist-chip').forEach(b=>{
         b.addEventListener('click',()=>{
-          const t=getHistory()[parseInt(b.dataset.i)];
+          if (state.loading) return;
+          const t = history[parseInt(b.dataset.i)];
           topicInput.value=t; state.topic=t;
           charCount.textContent=`${t.length}/200`;
-        });
+        }, { signal });
       });
     }
 
@@ -813,8 +838,12 @@ export default function KeywordPage() {
       showToast('✓ Copied!');
     }
     function escHtml(s='') { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    return () => controller.abort();
-  }, []);
+    return () => {
+      controller.abort();
+      stopMsgCycle();
+      clearTimeout(toastTimer);
+    };
+  }, [account, status]);
 
   return (
     <div id="kw-root" className="kw-root">
@@ -828,7 +857,7 @@ export default function KeywordPage() {
       >
         ← Back
       </button>
-      <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, maxWidth: 'calc(100vw - 7.5rem)', display: 'flex', justifyContent: 'flex-end' }}><GoogleAuthButton compact /></div>
+      <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, maxWidth: 'calc(100vw - 7.5rem)', display: 'flex', justifyContent: 'flex-end' }}><GoogleAuthButton compact onSignOut={onSignOut} /></div>
 
       {/* ── HERO ── */}
       <section className="kw-hero">

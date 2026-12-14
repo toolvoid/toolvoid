@@ -3,7 +3,7 @@
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 
-export default function GoogleAuthButton({ compact = false }) {
+export default function GoogleAuthButton({ compact = false, onSignOut }) {
   const pathname = usePathname();
   const { data: session, status } = useSession();
 
@@ -31,7 +31,10 @@ export default function GoogleAuthButton({ compact = false }) {
       <button
         type="button"
         className="ai-auth-btn ghost"
-        onClick={() => signOut({ callbackUrl: pathname || '/' })}
+        onClick={() => {
+          onSignOut?.();
+          signOut({ callbackUrl: pathname || '/' });
+        }}
       >
         Logout
       </button>

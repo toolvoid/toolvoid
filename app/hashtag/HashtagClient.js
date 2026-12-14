@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import GoogleAuthButton from '../../components/GoogleAuthButton';
+import useAccountHistory, { isCurrentHistoryAccount, readAccountHistory, writeAccountHistory } from '../../components/useAccountHistory';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
@@ -395,13 +396,18 @@ const HISTORY_KEY = 'ht_history_v1';
 const TRIES_KEY = 'ht_tries_v1';
 
 export default function HashtagPage({ maintenanceMode = false }) {
+  const history = useAccountHistory(HISTORY_KEY);
+  return <HashtagGenerator key={history.account?.key ?? history.status} {...history} maintenanceMode={maintenanceMode} />;
+}
+
+function HashtagGenerator({ account, status, onSignOut, maintenanceMode }) {
   useEffect(() => {
     if (maintenanceMode) return undefined;
     const root = document.getElementById('ht-root');
     if (!root) return;
 
     // ─── Utils ───────────────────────────────────────────────────────────────
-    const G = id => document.getElementById(id);
+    const G = id => root.querySelector(`#${id}`);
     const todayPT = () => new Date().toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' });
 
     function getLocalTries() {
@@ -415,16 +421,6 @@ export default function HashtagPage({ maintenanceMode = false }) {
       localStorage.setItem(TRIES_KEY, JSON.stringify(next));
       return next;
     }
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
-    }
-    function saveHistory(entry) {
-      try {
-        const h = getHistory().filter(x => x.topic !== entry.topic);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify([entry, ...h].slice(0, 3)));
-      } catch {}
-    }
-
     // ─── State ───────────────────────────────────────────────────────────────
     let state = {
       topic: '', platform: 'Instagram', category: 'General',
@@ -461,15 +457,25 @@ export default function HashtagPage({ maintenanceMode = false }) {
     if (!textarea) return;
     const controller = new AbortController();
     const { signal } = controller;
+    const isActive = () => root.isConnected && !signal.aborted;
 
     // ─── Init ─────────────────────────────────────────────────────────────────
     refreshQuota();
     renderHistory();
 
     async function refreshQuota() {
+      if (status === 'loading') return;
+      if (status !== 'authenticated') {
+        state.authenticated = false;
+        state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Connect your account to start' };
+        updateTries();
+        return;
+      }
+
       try {
-        const res = await fetch('/api/ai-quota?tool=hashtag-generator', { cache: 'no-store' });
+        const res = await fetch('/api/ai-quota?tool=hashtag-generator', { cache: 'no-store', signal });
         const data = await res.json();
+        if (!isActive()) return;
 
         state.quotaError = res.status === 503 ? data.error : '';
 
@@ -486,6 +492,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
         state.resetTime = data.quota.reset;
         updateTries();
       } catch {
+        if (!isActive()) return;
         state.authenticated = false;
         state.quota = { used: 0, remaining: 0, limit: 10, reset: 'Could not load your daily limit' };
         state.resetTime = state.quota.reset;
@@ -499,14 +506,14 @@ export default function HashtagPage({ maintenanceMode = false }) {
       if (textarea.value.length > 200) textarea.value = state.topic;
       charCount.textContent = `${state.topic.length}/200`;
       charCount.style.color = state.topic.length >= 180 ? '#f97316' : '';
-    });
+    }, { signal });
 
     // ─── Platform / Category ─────────────────────────────────────────────────
     platformSel.addEventListener('change', () => {
       state.platform = platformSel.value;
       previewBadge.textContent = state.platform.toUpperCase();
-    });
-    categorySel.addEventListener('change', () => { state.category = categorySel.value; });
+    }, { signal });
+    categorySel.addEventListener('change', () => { state.category = categorySel.value; }, { signal });
 
     // ─── Count Buttons ────────────────────────────────────────────────────────
     root.querySelectorAll('.ht-count-btn').forEach(btn => {
@@ -514,7 +521,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
         root.querySelectorAll('.ht-count-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.count = parseInt(btn.dataset.count);
-      });
+      }, { signal });
     });
 
 
@@ -525,17 +532,17 @@ export default function HashtagPage({ maintenanceMode = false }) {
         const isOpen = item.classList.contains('open');
         root.querySelectorAll('.ht-faq-item').forEach(i => i.classList.remove('open'));
         if (!isOpen) item.classList.add('open');
-      });
+      }, { signal });
       q.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); q.click(); }
-      });
+      }, { signal });
     });
 
     // ─── Modal ────────────────────────────────────────────────────────────────
-    G('ht-modal-cancel').addEventListener('click', () => modal.style.display = 'none');
-    G('ht-modal-upgrade').addEventListener('click', () => { modal.style.display = 'none'; });
-    modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.style.display = 'none'; });
+    G('ht-modal-cancel').addEventListener('click', () => modal.style.display = 'none', { signal });
+    G('ht-modal-upgrade').addEventListener('click', () => { modal.style.display = 'none'; }, { signal });
+    modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; }, { signal });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.style.display = 'none'; }, { signal });
 
     // ─── Copy All ─────────────────────────────────────────────────────────────
     copyAllBtn.addEventListener('click', async () => {
@@ -548,13 +555,14 @@ export default function HashtagPage({ maintenanceMode = false }) {
         copyAllBtn.innerHTML = '<svg class="ht-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><span>Copy All Hashtags</span>';
         copyAllBtn.style.background = '';
       }, 2000);
-    });
+    }, { signal });
 
     // ─── Generate ────────────────────────────────────────────────────────────
     genBtn.addEventListener('click', () => generate(), { signal });
     regenBtn.addEventListener('click', () => { state.results = null; generate(); }, { signal });
 
     async function generate() {
+      if (state.loading) return;
       if (!state.topic.trim()) { showError('Please enter a topic first'); return; }
       if (!state.authenticated) { showError('Connect your account to use Hashtag Generator'); return; }
       if (state.quota.remaining <= 0) { showModalDialog(); return; }
@@ -564,23 +572,25 @@ export default function HashtagPage({ maintenanceMode = false }) {
       startMsgCycle();
     
       try {
+        const request = {
+          topic: state.topic.trim(),
+          platform: state.platform,
+          category: state.category,
+          count: state.count,
+        };
         const res = await fetch('/api/generate-hashtags', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            topic: state.topic.trim(),
-            platform: state.platform,
-            category: state.category,
-            count: state.count,
-          }),
+          body: JSON.stringify(request),
+          signal,
         });
-    
         const data = await res.json();
-    
+        if (!isActive()) return;
+
         if (res.status === 401 || data.requiresAuth) {
           state.authenticated = false;
           await refreshQuota();
-          showError('Sign in with Google to generate hashtags.');
+          if (isActive()) showError('Sign in with Google to generate hashtags.');
           return;
         }
         if (res.status === 429) {
@@ -599,6 +609,14 @@ export default function HashtagPage({ maintenanceMode = false }) {
           return;
         }
         if (!res.ok) throw new Error();
+        if (account?.key && !await isCurrentHistoryAccount(account, signal)) {
+          if (isActive()) {
+            showError('Your account changed or could not be verified. Please try again.');
+            showPlaceholder();
+          }
+          return;
+        }
+        if (!isActive()) return;
     
         state.results = data.hashtags;
     
@@ -618,16 +636,21 @@ export default function HashtagPage({ maintenanceMode = false }) {
         // ────────────────────────────────────────────────────────
     
         updateTries();
-        saveHistory({ topic: state.topic.trim(), platform: state.platform, category: state.category });
+        const { topic, platform, category } = request;
+        const history = readAccountHistory(account).filter(entry => entry.topic !== topic);
+        writeAccountHistory(account, [{ topic, platform, category }, ...history].slice(0, 3));
         renderHistory();
         renderResults();
     
       } catch {
+        if (!isActive()) return;
         showError('Could not generate hashtags. Please try again.');
         showPlaceholder();
       } finally {
-        stopMsgCycle();
-        setLoading(false);
+        if (isActive()) {
+          stopMsgCycle();
+          setLoading(false);
+        }
       }
     }
 
@@ -774,9 +797,8 @@ export default function HashtagPage({ maintenanceMode = false }) {
 
     // ─── History ──────────────────────────────────────────────────────────────
     function renderHistory() {
-      const hist = getHistory();
-      if (!hist.length) { historyWrap.style.display = 'none'; return; }
-      historyWrap.style.display = '';
+      const hist = readAccountHistory(account);
+      historyWrap.style.display = hist.length ? '' : 'none';
       historyRow.innerHTML = hist.map((h, i) => `
         <button class="ht-history-chip" data-i="${i}">
           <span>🕐</span>
@@ -785,12 +807,14 @@ export default function HashtagPage({ maintenanceMode = false }) {
       `).join('');
       historyRow.querySelectorAll('.ht-history-chip').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (state.loading) return;
           const h = hist[parseInt(btn.dataset.i)];
           textarea.value = h.topic; state.topic = h.topic;
           charCount.textContent = `${h.topic.length}/200`;
           platformSel.value = h.platform; state.platform = h.platform;
           categorySel.value = h.category; state.category = h.category;
-        });
+          previewBadge.textContent = h.platform.toUpperCase();
+        }, { signal });
       });
     }
 
@@ -829,8 +853,12 @@ export default function HashtagPage({ maintenanceMode = false }) {
     function escHtml(s) {
       return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
-    return () => controller.abort();
-  }, [maintenanceMode]);
+    return () => {
+      controller.abort();
+      stopMsgCycle();
+      clearTimeout(toastTimer);
+    };
+  }, [account, status, maintenanceMode]);
 
   return (
     <div id="ht-root" className="ht-root">
@@ -844,7 +872,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
       >
         ← Back
       </button>
-      <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, maxWidth: 'calc(100vw - 7.5rem)', display: 'flex', justifyContent: 'flex-end' }}><GoogleAuthButton compact /></div>
+      <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, maxWidth: 'calc(100vw - 7.5rem)', display: 'flex', justifyContent: 'flex-end' }}><GoogleAuthButton compact onSignOut={onSignOut} /></div>
 
       {/* ── HERO ── */}
       <section className="ht-hero">
