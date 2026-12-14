@@ -20,7 +20,7 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 ## One Brain downloads
 
-Linux x64 is available. Windows and macOS builds are paused while a startup bug is fixed. See the [One Brain README](https://github.com/toolvoid/one-brain#downloads) for release details.
+Installers for Linux x64, Windows x64, and macOS with Apple Silicon are available from [One Brain releases](https://github.com/toolvoid/one-brain/releases). The Windows and macOS builds may fail to start because of a known bug.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

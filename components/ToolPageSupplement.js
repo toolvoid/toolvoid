@@ -1,12 +1,12 @@
 const SUPPLEMENTS = {
   'one-brain': {
     example: 'Search for a saved memory, then review its context before sending it to an online AI provider.',
-    steps: ['Download the Linux x64 build.', 'Install or run One Brain.', 'Create a vault with a master password and save the recovery file somewhere safe.', 'Add or import memories.', 'Connect to the internet the first time you search by meaning so One Brain can download its search files.', 'Open Settings → Connections to connect an MCP client, local proxy, or browser extension.', 'Search, chat with your memories, and review context before sending.'],
+    steps: ['Download One Brain for your operating system and processor.', 'Install or run One Brain.', 'Create a vault with a master password and save the recovery file somewhere safe.', 'Add or import memories.', 'Connect to the internet the first time you search by meaning so One Brain can download its search files.', 'Open Settings → Connections to connect an MCP client, local proxy, or browser extension.', 'Search, chat with your memories, and review context before sending.'],
     faqs: [
       ['Where are One Brain memories stored?', 'They are kept in an encrypted database on your computer; One Brain has no cloud server.'],
       ['Does semantic search work offline?', 'Search by meaning works offline after One Brain downloads its search files.'],
       ['Does an online AI provider receive sent context?', 'Yes. If you send context to an online AI provider, that provider receives it. Review context before sending.'],
-      ['Which computers are supported?', 'Linux x64 is available. Windows and macOS builds are paused while a startup bug is fixed.'],
+      ['Which installers are available?', 'One Brain offers installers for Linux x64, Windows x64, and Macs with Apple Silicon.'],
     ],
   },
   hashtag: {

@@ -6,10 +6,14 @@ import useTilt from '../../components/useTilt';
 
 const OneBrainLightbox = lazy(() => import('./OneBrainLightbox'));
 
-const linuxDownload = 'https://github.com/toolvoid/one-brain/releases/latest/download/One-Brain-linux-x64.AppImage';
 const githubRepo = 'https://github.com/toolvoid/one-brain';
-const releasesUrl = 'https://github.com/toolvoid/one-brain/releases';
-const platformGuide = 'https://github.com/toolvoid/one-brain#downloads';
+const releasesUrl = `${githubRepo}/releases`;
+
+const downloads = [
+  { os: 'Linux', name: 'Linux x64', format: '64-bit Linux · AppImage', asset: 'One-Brain-linux-x64.AppImage' },
+  { os: 'Windows', name: 'Windows x64', format: '64-bit Windows · EXE', asset: 'One-Brain-win-x64.exe' },
+  { os: 'macOS', name: 'macOS (Apple Silicon)', format: 'Apple Silicon (ARM64) · DMG', asset: 'One-Brain-mac-arm64.dmg' },
+];
 
 const gallery = [
   { src: '/one-brain/main-view.png', alt: 'One Brain desktop app main view', caption: 'Your memory workspace', tab: 'Graph' },
@@ -43,7 +47,7 @@ const features = [
 ];
 
 const howSteps = [
-  ['Download One Brain.', 'Get the latest Linux x64 release below.'],
+  ['Download One Brain.', 'Choose the installer for your operating system and processor.'],
   ['Install or run it.', 'Follow the steps in Install for your operating system.'],
   ['Create your vault.', 'Set a master password and save the recovery file somewhere safe.'],
   ['Add or import memories.', 'Bring your existing memories into One Brain.'],
@@ -116,20 +120,11 @@ function DownloadCard({ item, recommended }) {
   const { ref: tiltRef, onPointerMove, onPointerLeave } = useTilt(7);
   return (
     <article ref={tiltRef} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} className={`ob-download-card ${recommended ? 'recommended' : ''}`}>
-      {recommended && <span className="ob-recommended-label">Recommended for your system</span>}
+      {recommended && <span className="ob-recommended-label">Matches your operating system</span>}
       <h3><span className="ob-platform-icon" aria-hidden="true">{item.os === 'Linux' ? '◈' : item.os === 'Windows' ? '▦' : '⌘'}</span>{item.name}</h3>
-      {item.href ? (
-        <>
-          <span className="ob-version">Latest release</span>
-          <p className="ob-size">64-bit Linux · AppImage</p>
-          <a className="ob-btn primary" href={item.href}>Download for Linux</a>
-        </>
-      ) : (
-        <>
-          <span className="ob-version">Temporarily unavailable</span>
-          <p className="ob-experimental">Builds are paused while a startup bug is fixed.</p>
-        </>
-      )}
+      <span className="ob-version">Latest release</span>
+      <p className="ob-size">{item.format}</p>
+      <a className="ob-btn primary" href={`${releasesUrl}/latest/download/${item.asset}`}>Download for {item.os}</a>
     </article>
   );
 }
@@ -317,17 +312,17 @@ export default function OneBrainClient() {
         .ob-download{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
         .ob-download-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:250px;border:1px solid rgba(255,255,255,.11);background:linear-gradient(155deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border-radius:18px;padding:21px}
         .ob-download-card.recommended{border-color:rgba(45,212,191,.7);box-shadow:0 0 0 1px rgba(45,212,191,.16),0 20px 55px rgba(45,212,191,.08)}
-        .ob-recommended-label{position:absolute;top:13px;right:13px;padding:6px 8px;border-radius:999px;background:rgba(45,212,191,.14);color:#99f6e4;font-size:10px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+        .ob-recommended-label{padding:6px 8px;border-radius:999px;background:rgba(45,212,191,.14);color:#99f6e4;font-size:10px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
         .ob-download-card h3{margin:0;color:#fff;font-size:19px}
         .ob-size{margin:0;color:#aeb9c8;font-size:13px}
-        .ob-experimental{min-height:38px;color:#fcd9a7;font-size:11px;line-height:1.5}
         .ob-download-card .ob-btn{width:100%;min-height:52px;margin-top:auto}
         .ob-releases{display:inline-block;margin-top:18px;color:#99f6e4;font-weight:750}
         .ob-install-panel{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);border-radius:18px;padding:22px}
         .ob-install-panel h3{margin:0 0 14px;color:#fff;font-size:21px}
         .ob-install-list{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:ob-install}
-        .ob-install-list li{position:relative;padding:0 0 0 38px;color:#cbd5e1;font-size:14px;line-height:1.65;counter-increment:ob-install}
-        .ob-install-list li::before{content:counter(ob-install);position:absolute;left:0;top:0;display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(45,212,191,.27);border-radius:8px;color:#99f6e4;background:rgba(45,212,191,.08);font-size:11px;font-weight:800}
+        .ob-install-list li{color:#cbd5e1;font-size:14px;line-height:1.65}
+        ol.ob-install-list li{position:relative;padding:0 0 0 38px;counter-increment:ob-install}
+        ol.ob-install-list li::before{content:counter(ob-install);position:absolute;left:0;top:0;display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(45,212,191,.27);border-radius:8px;color:#99f6e4;background:rgba(45,212,191,.08);font-size:11px;font-weight:800}
         .ob-inline-code{display:inline-block;margin-top:8px;color:#99f6e4}
         .ob-extension-card{position:relative;overflow:hidden;border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:26px;background:radial-gradient(circle at 100% 0,rgba(167,139,250,.12),transparent 42%),rgba(255,255,255,.035)}
         .ob-coming{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(167,139,250,.32);border-radius:999px;padding:8px 12px;background:rgba(167,139,250,.1);color:#ddd6fe;font-size:12px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
@@ -409,7 +404,7 @@ export default function OneBrainClient() {
               <a className="ob-btn" href={githubRepo} target="_blank" rel="noreferrer">View on GitHub</a>
               <a className="ob-btn" href={githubRepo} target="_blank" rel="noreferrer">Star on GitHub{starsText}</a>
             </div>
-        <div className="ob-trust ob-reveal"><span>Free</span><span>Open source (MIT)</span><span>Available for Linux x64</span><span>No cloud server</span></div>
+        <div className="ob-trust ob-reveal"><span>Free</span><span>Open source (MIT)</span><span>Windows, macOS, and Linux</span><span>No cloud server</span></div>
           </div>
           <GraphVisual />
         </div>
@@ -458,13 +453,9 @@ export default function OneBrainClient() {
 
       <section className="ob-section ob-reveal" id="download">
         <div className="ob-wrap">
-          <div className="ob-head"><div><h2 className="ob-h2">Download One Brain</h2><p className="ob-copy">Windows and macOS builds are paused while we fix a startup bug. Linux is available.</p></div></div>
+          <div className="ob-head"><div><h2 className="ob-h2">Download One Brain</h2><p className="ob-copy">The Windows and macOS builds may fail to start because of a known bug.</p></div></div>
           <div className="ob-download">
-            {[
-              { os: 'Linux', name: 'Linux x64', href: linuxDownload },
-              { os: 'Windows', name: 'Windows' },
-              { os: 'macOS', name: 'macOS' },
-            ].map((item) => <DownloadCard key={item.os} item={item} recommended={Boolean(item.href) && recommendedOs === item.os} />)}
+            {downloads.map((item) => <DownloadCard key={item.os} item={item} recommended={recommendedOs === item.os} />)}
           </div>
           <a className="ob-releases" href={releasesUrl} target="_blank" rel="noreferrer">All releases</a>
         </div>
@@ -472,13 +463,13 @@ export default function OneBrainClient() {
 
       <section className="ob-section ob-reveal" id="install">
         <div className="ob-wrap">
-          <div className="ob-head"><h2 className="ob-h2">Install One Brain on Linux</h2></div>
+          <div className="ob-head"><h2 className="ob-h2">Install One Brain</h2></div>
           <div className="ob-install-panel">
-            <ol className="ob-install-list">
-              <li>Download the Linux version and open your Downloads folder.</li>
-              <li>Open the downloaded file’s Properties. In Permissions, allow it to run as a program.</li>
-              <li>Double-click the file to launch One Brain. See the <a href={platformGuide}>One Brain download notes</a> for release details.</li>
-            </ol>
+            <ul className="ob-install-list">
+              <li><strong>Linux x64.</strong> Open the AppImage’s Properties. In Permissions, allow it to run as a program, then double-click the AppImage.</li>
+              <li><strong>Windows x64.</strong> Open the downloaded EXE and follow the installer prompts.</li>
+              <li><strong>macOS (Apple Silicon).</strong> Open the downloaded DMG and drag One Brain into Applications.</li>
+            </ul>
           </div>
         </div>
       </section>
@@ -526,7 +517,7 @@ export default function OneBrainClient() {
         <div className="ob-final-cta">
           <div>
             <h2 id="ob-feedback-title">Got feedback or a suggestion?</h2>
-            <p>Tell me what you'd want a shared AI memory to do. Bugs, ideas and recommendations are all welcome.</p>
+            <p>Tell me what you’d want a shared AI memory to do. Bugs, ideas and recommendations are all welcome.</p>
             <p>hello@toolvoid.com</p>
           </div>
           <div className="ob-final-actions"><a className="ob-btn primary ob-magnetic" href="mailto:hello@toolvoid.com?subject=One%20Brain%20feedback">Email me</a></div>
