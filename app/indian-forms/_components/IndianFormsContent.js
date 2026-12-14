@@ -65,8 +65,8 @@ export default function HomePage() {
       <header className="hero">
         <div className="shell">
           <p className="hero-brand">ToolVoid</p>
-          <h1>Photo & signature files, ready for your application.</h1>
-          <p>Get the right dimensions and file size for popular Indian exams, government forms, banking applications, and IDs.</p>
+          <h1>Indian Form Photo Compressor</h1>
+          <p>Resize photo and signature files using presets for exams, government forms, banking applications, and IDs.</p>
           <a href="#photo-compressor" className="hero-cta">Prepare a photo</a>
         </div>
       </header>

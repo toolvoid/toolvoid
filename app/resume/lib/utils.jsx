@@ -31,7 +31,7 @@ export const checkATS = (data) => {
   c(data.education.some(e => e.institution), 10, 'Education details added')
   c(data.personal.linkedin,     8, 'LinkedIn profile linked', 'warn')
   score += 10 // PDF bonus
-  tips.push({ status: 'pass', msg: 'PDF export (ATS-friendly format)' })
+  tips.push({ status: 'pass', msg: 'PDF export available' })
   return { score: Math.min(score, 100), tips }
 }
 

@@ -3,21 +3,21 @@ import { isMaintenanceMode } from '../../lib/maintenanceMode';
 import StoryClient from './StoryClient';
 
 const faqs = [
-  ['What is an AI video script?', 'An AI video script is a production plan for a video, not simply a prose story. It pairs the spoken narration with scene-by-scene visual direction, so you know what needs to be generated, edited, or shown while the voiceover plays. Script Writer also creates caption timing so the finished video can stay accessible and easy to follow.'],
+  ['What is an AI video script?', 'An AI video script is a production plan for a video, not simply a prose story. It pairs the spoken narration with scene-by-scene visual direction, so you know what needs to be generated, edited, or shown while the voiceover plays. Script Writer uses your scene durations to estimate caption timing.'],
   ['Do I need coding or editing skills?', 'No. ToolVoid Script Writer is designed around a guided brief instead of technical prompts or code. You can choose the format, pace, point of view, visual style, and duration, then review and edit the resulting scene cards in plain language before taking the assets into the tools you already use.'],
-  ['What AI tools does the output work with?', 'The narration export is ready to paste into AI voice tools such as ElevenLabs and similar text-to-speech services. Each visual prompt is deliberately standalone for AI image and video generators including Midjourney, Leonardo, Kling, Flow, and comparable tools. The caption download is a standard SRT file for most video editors and social platforms.'],
+  ['What AI tools does the output work with?', 'Copy the narration or visual descriptions from the text downloads into a service you use. Import the caption file in an editor that supports SRT.'],
   ['Can I edit the script after generating?', 'Yes. Every scene remains editable in the Script Writer canvas. Change the narration for your voiceover, refine the visual prompt for a particular generator, adjust the estimated duration, reorder scenes, remove a scene, or add a new one before exporting. Captions are derived from the current narration and scene timings.'],
-  ['Is it free?', 'Yes. ToolVoid offers Script Writer with a daily free generation allowance. You can create, edit, and export narration scripts, visual prompts, and SRT captions without needing a paid production suite.'],
+  ['Is it free?', 'Sign in with Google for up to three free script generations a day. The limit resets at midnight UTC (5:30 AM IST).'],
 ];
 
 export const metadata = {
   ...createToolMetadata('story'),
   title: 'Story Generator for Short Video Scripts | ToolVoid',
-  description: 'Create short video stories and scripts fast with ToolVoid. Turn a prompt into a clear story outline, scene flow, and engaging content in seconds.',
+  description: 'Draft a scene list from a topic, edit the narration and visual prompts, and export text or timed captions.',
   alternates: { canonical: 'https://toolvoid.com/story' },
   openGraph: {
     title: 'Story Generator for Short Video Scripts | ToolVoid',
-    description: 'Create short video stories and scripts fast with ToolVoid using a clear scene-based workflow.',
+    description: 'Draft scenes for a short video and export narration, visual prompts, and captions.',
     url: 'https://toolvoid.com/story',
     type: 'website',
   },
@@ -34,17 +34,15 @@ export default function Page() {
         <section className="sw-seo-intro">
           <span>ABOUT TOOLVOID SCRIPT WRITER</span>
           <h2>What is Script Writer?</h2>
-          <p>Script Writer is ToolVoid&apos;s AI video production workspace for turning an idea into a usable, scene-based plan. Instead of generating a block of prose, it creates the three layers an AI-video workflow actually needs: the exact narration for a voiceover, a detailed visual direction for every scene, and timed captions that match the spoken words.</p>
-          <p>That structure gives creators a clear handoff between the writing stage and production. Use the narration with AI voiceover tools such as ElevenLabs or similar text-to-speech services, then take each standalone visual prompt into Midjourney, Leonardo, Kling, Flow, or another AI image and video generator. Every prompt is written to stand on its own, with direction for composition, lighting, colour, motion, background, and texture.</p>
-          <p>ToolVoid Script Writer is built to make an AI-video project feel manageable from the first idea onward. The guided brief keeps the request focused, while the editable scene canvas lets you refine the voice, visuals, pacing, and order before exporting the pieces your production process needs.</p>
+          <p>Script Writer drafts narration and visual descriptions for each scene from your topic and settings. Edit the draft and export captions timed to your estimated scene lengths.</p>
         </section>
 
         <section className="sw-seo-section" id="how-it-works">
           <div className="sw-seo-heading"><span>HOW IT WORKS</span><h2>From a brief to a production plan.</h2></div>
           <div className="sw-seo-steps">
             <article><b>01</b><h3>Set your brief and creative options</h3><p>Start with a short topic or premise, then select the format, target duration, speaking pace, narration point of view, language, and visual style. Script Writer uses these choices to create a consistent production direction without making you write a long technical prompt.</p></article>
-            <article><b>02</b><h3>Generate the complete script once</h3><p>ToolVoid creates the full scene list in one structured generation. The result is planned as a complete video, with a hook, progression, and ending that fit your chosen length instead of a collection of disconnected scene ideas.</p></article>
-            <article><b>03</b><h3>Review narration, visuals, and captions per scene</h3><p>Open the scene canvas to edit the exact voiceover line and the separate visual direction independently. Reorder scenes, change a duration, add a missing beat, or remove anything that does not support the final video. Captions always follow the current narration.</p></article>
+            <article><b>02</b><h3>Generate a draft</h3><p>Sign in with Google and submit the brief. Review how the scene durations add up against your target.</p></article>
+            <article><b>03</b><h3>Review narration, visuals, and captions per scene</h3><p>Open the scene canvas to edit the exact voiceover line and the separate visual direction independently. Drag to reorder scenes, change a duration, or add or remove a scene. Captions always follow the current narration.</p></article>
             <article><b>04</b><h3>Export the format each tool needs</h3><p>Download a narration-only text script for your voice tool, numbered visual prompts for your image or video generator, and a timed SRT file for captions. Each export is intentionally separate, so your production assets are clean rather than mixed into one document.</p></article>
           </div>
         </section>
@@ -52,7 +50,7 @@ export default function Page() {
         <section className="sw-seo-section sw-seo-audience">
           <div className="sw-seo-heading"><span>WHO IT&apos;S FOR</span><h2>Built for the way modern creators produce.</h2></div>
           <div className="sw-seo-audience-grid">
-            <article><h3>YouTube Shorts creators</h3><p>Plan quick, high-retention videos with a strong opening, controlled pace, and enough visual change to keep viewers moving through a Short, Reel, or TikTok.</p></article>
+            <article><h3>YouTube Shorts creators</h3><p>Set a short runtime and review how much narration fits each scene.</p></article>
             <article><h3>Faceless channel creators</h3><p>Separate the voiceover from the visual instructions so you can build a repeatable workflow around TTS narration, stock footage, generated clips, and on-screen subtitles.</p></article>
             <article><h3>Educational content creators</h3><p>Turn a lesson, explainer, historical subject, or science topic into clear narration supported by visual scenes that help an audience understand and remember the point.</p></article>
             <article><h3>AI storytelling creators</h3><p>Develop atmospheric horror, comedy, drama, kids stories, documentaries, and cinematic concepts with visual continuity across every generated shot.</p></article>

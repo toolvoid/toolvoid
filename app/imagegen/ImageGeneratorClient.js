@@ -306,7 +306,7 @@ const RATIOS = [
   { id:'9:16', label:'9:16', sub:'Portrait',   icon:'▮' },
   { id:'4:3',  label:'4:3',  sub:'Standard',   icon:'🟫' },
 ];
-const LOAD_MSGS = ['🎨 Starting generation…','✨ Adding details…','🖌️ Applying style…','🔮 Almost there — image servers can be slow…'];
+const LOAD_MSGS = ['🎨 Sending your description…', 'Waiting for your image…'];
 const HIST_KEY  = 'ig_history_v1';
 const TRIES_KEY = 'ig_tries_v1';
 const POLLINATIONS_FREE_LIMIT = 6;
@@ -604,16 +604,18 @@ export default function ImageGenPage() {
           await refreshQuota();
           throw new Error(data.error || 'Connect your account to use this tool');
         }
-        if (res.status===429 || data.error==='rate_limit') {
-          if (data.quota) state.quota = data.quota;
+        if (res.status===429 && data.quota?.remaining === 0) {
+          state.quota = data.quota;
           state.resetTime = data.reset || '';
+          updateTries();
           showModalFn(); return;
         }
+        if (res.status===429) throw new Error('Too many requests. Wait a moment and try again.');
         if (res.status===503) {
           alert('Server is busy right now. Please try again in a moment.');
           return;
         }
-        if (!res.ok) throw new Error(data.error||'Generation failed');
+        if (!res.ok) throw new Error('Could not generate the image. Please try again.');
 
         const elapsed = ((Date.now()-state.startTime)/1000).toFixed(1);
         state.genTime = elapsed;
@@ -631,7 +633,7 @@ export default function ImageGenPage() {
         renderHistory();
 
       } catch(err) {
-        showError(err.message||'Connection failed, please retry');
+        showError(err instanceof TypeError ? 'Could not connect. Please try again.' : err.message);
         showPlaceholder();
       } finally {
         stopMsgCycle(); stopProgress(); setLoading(false);
@@ -764,7 +766,7 @@ export default function ImageGenPage() {
         genBtn.disabled = true;
       } else if (rem <= 0) {
         triesBadge.className += ' red';
-        triesBadge.textContent = `🔴 Daily image limit reached · resets in ${reset}`;
+        triesBadge.textContent = `🔴 Daily image limit reached · resets at ${reset}`;
         genBtn.disabled = false;
       } else if (rem === 1) {
         triesBadge.className += ' yellow';
@@ -860,7 +862,7 @@ export default function ImageGenPage() {
     }
 
     // ─── Error / Toast ────────────────────────────────────────────────────────
-    function showError(msg) { errorBox.innerHTML=`<span>⚠</span><span>${msg}</span>`; errorBox.style.display='flex'; textarea.classList.add('err'); }
+    function showError(msg) { errorBox.textContent = `⚠ ${msg}`; errorBox.style.display='flex'; textarea.classList.add('err'); }
     function clearError() { errorBox.style.display='none'; textarea.classList.remove('err'); }
     let toastTimer=null;
     function showToast(msg) {
@@ -911,15 +913,15 @@ export default function ImageGenPage() {
         <div className="ig-hero-content">
           <div className="ig-badge">Text to image</div>
           <h1>AI Image Generator Online</h1>
-          <p className="ig-hero-sub">Describe an image, choose its style and aspect ratio, and review the generated result.</p>
+          <p className="ig-hero-sub">Describe an image, choose a style and aspect ratio, then sign in with Google to generate it.</p>
           <div className="ig-hero-actions">
             <a href="#ig-generator" className="ig-btn-primary"><span>🎨 Start Creating</span></a>
             <a href="#ig-features" className="ig-btn-ghost"><span>See Features ↓</span></a>
           </div>
           <div className="ig-hero-stats">
-            <div className="ig-stat"><div className="ig-stat-num">10</div><div className="ig-stat-label">Art Styles</div></div>
-            <div className="ig-stat"><div className="ig-stat-num">4</div><div className="ig-stat-label">Aspect Ratios</div></div>
-            <div className="ig-stat"><div className="ig-stat-num">6</div><div className="ig-stat-label">Free / Day</div></div>
+            <div className="ig-stat"><div className="ig-stat-num">{STYLES.length}</div><div className="ig-stat-label">Art Styles</div></div>
+            <div className="ig-stat"><div className="ig-stat-num">{RATIOS.length}</div><div className="ig-stat-label">Aspect Ratios</div></div>
+            <div className="ig-stat"><div className="ig-stat-num">{POLLINATIONS_FREE_LIMIT}</div><div className="ig-stat-label">Free Images per Day</div></div>
           </div>
         </div>
       </section>
@@ -1005,7 +1007,7 @@ export default function ImageGenPage() {
               <div className="ig-preview-header">
                 <div className="ig-live-badge">
                   <span className="ig-live-dot" />
-                  LIVE CANVAS
+                  IMAGE PREVIEW
                 </div>
                 <div className="ig-gen-time" id="ig-gen-time">—</div>
               </div>
@@ -1022,7 +1024,7 @@ export default function ImageGenPage() {
                 {/* Shimmer loader */}
                 <div id="ig-shimmer" className="ig-shimmer">
                   <div className="ig-shimmer-bg" />
-                  <div id="ig-shimmer-txt" className="ig-shimmer-text">🎨 Starting generation…</div>
+                  <div id="ig-shimmer-txt" className="ig-shimmer-text">{LOAD_MSGS[0]}</div>
                   <div className="ig-progress-bar">
                     <div className="ig-progress-fill" id="ig-progress-fill" />
                   </div>
@@ -1040,13 +1042,13 @@ export default function ImageGenPage() {
 
               {/* Action buttons */}
               <div id="ig-img-actions" className="ig-img-actions">
-                <button id="ig-btn-dl-main" className="ig-btn-dl-main">⬇ Download PNG</button>
+                <button id="ig-btn-dl-main" className="ig-btn-dl-main">⬇ Download Image</button>
               </div>
               <div id="ig-img-actions-row" className="ig-img-actions" style={{marginTop:'0.5rem'}}>
                 <button id="ig-btn-dl" className="ig-act-btn ig-act-dl">💾 Save</button>
                 <button id="ig-btn-regen" className="ig-act-btn ig-act-regen">🔄 Regenerate</button>
                 <button id="ig-btn-var" className="ig-act-btn ig-act-var">🎲 Variation</button>
-                <button id="ig-btn-share" className="ig-act-btn ig-act-share">↗ Share</button>
+                <button id="ig-btn-share" className="ig-act-btn ig-act-share">↗ Share Prompt</button>
               </div>
 
               {/* History */}
@@ -1068,11 +1070,11 @@ export default function ImageGenPage() {
           <div className="ig-features-grid">
             {[
               { icon:'🤖', title:'Images from text', desc:'Describe the scene you want, including the subject, setting, and details.' },
-              { icon:'🎨', title:'10 Art Styles',        desc:'From photorealistic renders to anime, oil paintings, watercolors, sketches and cinematic shots — one tool covers all.' },
-              { icon:'💡', title:'Prompt Enhancer',      desc:'Type a basic idea and let AI expand it into a detailed, optimized prompt for dramatically better results.' },
-              { icon:'📐', title:'4 Aspect Ratios',      desc:'Square, landscape, portrait, and standard — optimized for Instagram, YouTube, TikTok, and desktop wallpapers.' },
-              { icon:'⬇', title:'Download', desc:'Use the download control to save the generated image as a PNG.' },
-              { icon:'🔒', title:'Prompt privacy', desc:'The image provider receives your description and style choices when you generate an image.' },
+              { icon:'🎨', title:'Art Styles', desc:'Choose a look such as realistic, anime, oil painting, or watercolor.' },
+              { icon:'💡', title:'Prompt Enhancer', desc:'Ask AI to expand your description, then edit the suggested text before generating an image.' },
+              { icon:'📐', title:'Aspect Ratios', desc:'Choose square, wide, portrait, or 4:3.' },
+              { icon:'⬇', title:'Download', desc:'Save the generated image to your device.' },
+              { icon:'🔒', title:'What is shared', desc:'The image provider receives your description, style, mood, aspect ratio, and anything you ask it to avoid.' },
             ].map((f,i)=>(
               <article className="ig-feat-card" key={i}>
                 <div className="ig-feat-icon">{f.icon}</div>
@@ -1094,8 +1096,8 @@ export default function ImageGenPage() {
             {[
               { n:'01', icon:'✍️', title:'Write Your Idea',    desc:'Describe the image you want — be as specific or as simple as you like.' },
               { n:'02', icon:'🎨', title:'Set the Image Controls', desc:'Choose a style, mood, aspect ratio, and optional negative prompt.' },
-              { n:'03', icon:'🤖', title:'Generate Image', desc:'Select Generate Image, then review and download the result.' },
-              { n:'04', icon:'⬇', title:'Review and Download', desc:'Inspect the preview, then use the PNG download control.' },
+              { n:'03', icon:'🤖', title:'Generate Image', desc:'Sign in with Google and select Generate Image.' },
+              { n:'04', icon:'⬇', title:'Review and Download', desc:'Inspect the preview, then select Download Image.' },
             ].map((s,i)=>(
               <div className="ig-step" key={i}>
                 <div className="ig-step-num">{s.n}</div>
@@ -1112,15 +1114,14 @@ export default function ImageGenPage() {
       <section className="ig-section" id="ig-cases">
         <div className="ig-section-inner">
           <div className="ig-label">◻ Applications</div>
-          <h2 className="ig-title">Who Uses This</h2>
-          <p className="ig-sub">From social media to product design — AI images for every use case.</p>
+          <h2 className="ig-title">Image Ideas</h2>
           <div className="ig-cases-grid">
             {[
               { tag:'ig-tag-b', label:'Social Media',  title:'Content Creation',    desc:'Generate eye-catching thumbnails, post backgrounds, and story visuals for Instagram, YouTube, and TikTok.' },
-              { tag:'ig-tag-p', label:'Design',        title:'Concept Art & Mockups',desc:'Create concept art, mood boards, and visual mockups for presentations and client pitches in minutes.' },
-              { tag:'ig-tag-g', label:'Marketing',     title:'Ad Creative',         desc:'Generate unique product visuals, banner art, and campaign imagery without expensive photoshoots.' },
+              { tag:'ig-tag-p', label:'Design',        title:'Concept Art & Mockups',desc:'Try a color palette or composition for a mood board or presentation.' },
+              { tag:'ig-tag-g', label:'Marketing',     title:'Ad Concepts',         desc:'Draft a background or illustration for a campaign.' },
               { tag:'ig-tag-b', label:'Developers',    title:'Placeholder & UI Art', desc:'Generate placeholder images, icons, and UI illustrations for prototypes and development projects.' },
-              { tag:'ig-tag-p', label:'Education',     title:'Visual Learning',      desc:'Create diagrams, illustrations, and visual aids to explain complex topics clearly and memorably.' },
+              { tag:'ig-tag-p', label:'Education',     title:'Illustrations',      desc:'Draft a classroom illustration and check it for accuracy before use.' },
               { tag:'ig-tag-g', label:'Personal',      title:'Wallpapers & Prints',  desc:'Generate personal wallpapers, phone backgrounds, and printable art from your own imagination.' },
             ].map((c,i)=>(
               <article className="ig-case-card" key={i}>
@@ -1145,8 +1146,8 @@ export default function ImageGenPage() {
             {[
               { q:'How long can the image description be?', a:'Your description can be up to 500 characters long.' },
               { q:'Which aspect ratios are available?', a:'The controls list 1:1, 16:9, 9:16, and 4:3.' },
-              { q:'Where does my description go?', a:'The image provider receives your description and style choices to create the image. See the Privacy Policy for details.' },
-              { q:'How many images can I generate each day?', a:'You can generate 6 images a day. The limit resets at 5:30 AM IST (midnight UTC).' },
+              { q:'Where does my description go?', a:'Pollinations receives your description and image settings. If you use Enhance Prompt, your description goes to Google Gemini or Groq. See the Privacy Policy for details.' },
+              { q:'How many images can I generate each day?', a:`Sign in with Google to generate up to ${POLLINATIONS_FREE_LIMIT} free images a day. The limit resets at midnight UTC (5:30 AM IST).` },
             ].map((f,i)=>(
               <div className="ig-faq-item" key={i}>
                 <div className="ig-faq-q" role="button" tabIndex={0} aria-expanded="false">

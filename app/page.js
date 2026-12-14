@@ -5,11 +5,12 @@ export const metadata = {
 };
 
 import HomeClient from './HomeClient';
+import { LIMITS } from '../lib/quotaStore';
 
 export default function Home() {
   return (
     <>
-      <HomeClient />
+      <HomeClient dailyLimits={LIMITS} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

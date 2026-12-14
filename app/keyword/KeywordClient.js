@@ -5,7 +5,7 @@ import FaqStructuredData from '../../components/FaqStructuredData';
 
 const FAQS = [
   { q: "Is the keyword generator free?", a: "Sign in with Google for 10 free generations per day." },
-  { q: "Are search volume and difficulty based on measured search data?", a: "The tool suggests keywords and estimates volume and difficulty. Verify promising phrases with Search Console, Keyword Planner, or current search results." },
+  { q: "Are search volume and difficulty based on measured search data?", a: "The AI supplies estimated volume and difficulty labels without measured search data. Verify promising phrases with Search Console, Keyword Planner, or current search results." },
   { q: "What kinds of keywords does it suggest?", a: "It suggests broad terms, more specific long-tail phrases, related terms, and questions people might ask." },
   { q: "What is a seed keyword?", a: "A seed keyword is an optional phrase that focuses your results. For example, use “home workouts” to narrow a broad fitness topic." },
   { q: "How should I use related keyword ideas?", a: "Group phrases that answer the same reader question. Check the search results for the strongest ideas before choosing what to cover on each page." },
@@ -348,7 +348,7 @@ const CSS = `
 const CONTENT_TYPES = ['Blog Post','YouTube Video','Product Page','Instagram/Social Media','News Article','Landing Page'];
 const AUDIENCES     = ['General Public','Beginners','Professionals/Experts','Students','Business Owners','Parents','Teenagers'];
 const COUNTRIES     = ['India','USA','UK','Canada','Australia','Global'];
-const LOAD_MSGS     = ['🔍 Analyzing your niche…','📊 Finding search volumes…','🎯 Identifying opportunities…','✨ Almost ready…'];
+const LOAD_MSGS     = ['Sending your topic…', 'Waiting for keyword ideas…'];
 const HIST_KEY      = 'kw_history_v1';
 const TRIES_KEY     = 'kw_tries_v1';
 
@@ -532,17 +532,25 @@ export default function KeywordPage() {
         if (res.status===401 || data.requiresAuth) {
           state.authenticated = false;
           await refreshQuota();
-          throw new Error(data.error || 'Connect your account to use this tool');
+          showError('Sign in with Google to generate keywords.');
+          return;
         }
-        if (res.status===429||data.error==='rate_limit') {
-          if (data.quota) state.quota = data.quota;
-          state.resetTime=data.reset||''; showModal(); return;
+        if (res.status === 429) {
+          if (data.quota?.remaining === 0) {
+            state.quota = data.quota;
+            state.resetTime = data.reset || state.resetTime;
+            updateTries();
+            showModal();
+          } else {
+            showError('Too many requests. Wait a moment and try again.');
+          }
+          return;
         }
         if (res.status===503) {
           alert('Server is busy right now. Please try again in a moment.');
           return;
         }
-        if (!res.ok) throw new Error(data.error||'Generation failed');
+        if (!res.ok) throw new Error();
 
         state.results = data.keywords;
         if (data.quota) {
@@ -555,8 +563,8 @@ export default function KeywordPage() {
         applyFilters();
         renderResults();
 
-      } catch(err) {
-        showError(err.message||'Connection failed, please retry');
+      } catch {
+        showError('Could not generate keywords. Please try again.');
       } finally {
         stopMsgCycle(); setLoading(false);
       }
@@ -714,7 +722,7 @@ export default function KeywordPage() {
     function volClass(v) { return v==='High'?'v-high':v==='Medium'?'v-medium':'v-low'; }
     function diffClass(d) { return d==='Easy'?'d-easy':d==='Hard'?'d-hard':'d-medium'; }
     function diffTip(d) {
-      if(d==='Easy') return 'Easy: Low competition, good chance to rank quickly';
+      if(d==='Easy') return 'Easy: AI estimate of lower competition';
       if(d==='Hard') return 'Hard: High competition, needs strong authority & backlinks';
       return 'Medium: Moderate competition, possible with quality content';
     }
@@ -955,7 +963,7 @@ export default function KeywordPage() {
               <div id="kw-results-body" className="kw-results-body">
                 {/* Best Opportunities */}
                 <div id="kw-best-section" className="kw-best" style={{display:'none'}}>
-                  <div className="kw-best-title">⭐ Best Opportunities — High Volume + Easy Difficulty</div>
+                  <div className="kw-best-title">⭐ Suggestions Estimated as High Volume and Easy</div>
                   <div id="kw-best-chips" className="kw-best-chips" />
                 </div>
 
@@ -1002,15 +1010,14 @@ export default function KeywordPage() {
       <section className="kw-section" id="kw-features">
         <div className="kw-section-inner">
           <div className="kw-label">✦ Why Choose Us</div>
-          <h2 className="kw-title">Built for SEO & Content Teams</h2>
-          <p className="kw-sub">Everything you need to research and target the right keywords — fast.</p>
+          <h2 className="kw-title">Keyword Generator Results</h2>
           <div className="kw-features-grid">
             {[
               { icon:'🤖', title:'Keyword Ideas', desc:'Get suggestions tailored to the topic, audience, and market you choose.' },
-              { icon:'📊', title:'4 Keyword Types',       desc:'Short-tail, long-tail, LSI, and question keywords in one run — the complete keyword research package.' },
-              { icon:'⭐', title:'Best Opportunities',    desc:'Automatically highlights high-volume, easy-difficulty keywords — your fastest path to ranking on page one.' },
+              { icon:'📊', title:'4 Keyword Types',       desc:'Review broad terms, longer phrases, related terms, and questions.' },
+              { icon:'⭐', title:'Highlighted Ideas', desc:'The tool highlights ideas the AI marks as high volume and easy difficulty.' },
               { icon:'📥', title:'CSV Export',            desc:'Download all keywords as a CSV with volume, difficulty, intent, and type columns — ready for your SEO tools.' },
-              { icon:'🎯', title:'Intent Classification', desc:'Every keyword is labeled Informational, Commercial, or Transactional — so you create content that converts.' },
+              { icon:'🎯', title:'Intent Classification', desc:'Review whether the AI labels a term as informational, commercial, or transactional.' },
               { icon:'🔗', title:'Related Topics',        desc:'Discover adjacent niches and topics to expand your content strategy beyond your initial search.' },
             ].map((f,i)=>(
               <article className="kw-feat-card" key={i}>
@@ -1028,13 +1035,12 @@ export default function KeywordPage() {
         <div className="kw-section-inner">
           <div className="kw-label">◎ Process</div>
           <h2 className="kw-title">How It Works</h2>
-          <p className="kw-sub">From topic to full keyword list in under 15 seconds.</p>
           <div className="kw-hiw-steps">
             {[
               { n:'01', icon:'✍️', title:'Enter Your Topic',    desc:'Type your niche, product, or content topic — up to 200 characters.' },
               { n:'02', icon:'⚙️', title:'Set Your Context',    desc:'Choose content type, target audience, and country for localized keyword results.' },
-              { n:'03', icon:'🤖', title:'AI Researches',       desc:'Groq AI generates 30 keywords across 4 categories with volume, difficulty, and intent data.' },
-              { n:'04', icon:'📥', title:'Export & Optimize',  desc:'Filter by intent, sort by difficulty, highlight best opportunities, and export as CSV.' },
+              { n:'03', icon:'🤖', title:'Generate Ideas', desc:'The AI suggests keywords and estimates their search volume, difficulty, and intent.' },
+              { n:'04', icon:'📥', title:'Export & Optimize',  desc:'Filter the ideas, sort by estimated volume or difficulty, and export them as CSV.' },
             ].map((s,i)=>(
               <div className="kw-step" key={i}>
                 <div className="kw-step-num">{s.n}</div>
@@ -1051,16 +1057,15 @@ export default function KeywordPage() {
       <section className="kw-section" id="kw-cases">
         <div className="kw-section-inner">
           <div className="kw-label">◻ Applications</div>
-          <h2 className="kw-title">Who Uses This Tool</h2>
-          <p className="kw-sub">From solo bloggers to marketing agencies — keyword research for everyone.</p>
+          <h2 className="kw-title">Ways to Use Keyword Ideas</h2>
           <div className="kw-cases-grid">
             {[
-              { tag:'kw-tag-g', label:'Bloggers',     title:'Blog Content Strategy',   desc:'Find low-competition keywords to rank new articles quickly and build organic traffic from day one.' },
-              { tag:'kw-tag-b', label:'YouTubers',    title:'Video SEO',               desc:'Discover question-format keywords that people search for, then create videos that answer them directly.' },
-              { tag:'kw-tag-p', label:'E-commerce',   title:'Product Page Optimization',desc:'Target commercial and transactional keywords to attract buyers who are ready to purchase.' },
-              { tag:'kw-tag-g', label:'Agencies',     title:'Client SEO Campaigns',    desc:'Rapidly generate keyword lists for multiple client niches — export as CSV and import directly to tools.' },
-              { tag:'kw-tag-b', label:'Freelancers',  title:'Content Writing Briefs',  desc:'Build comprehensive briefs with LSI keywords and related topics to ensure full topical coverage.' },
-              { tag:'kw-tag-p', label:'Startups',     title:'Landing Page Copy',       desc:'Identify high-intent commercial keywords for landing pages that convert visitors into customers.' },
+              { tag:'kw-tag-g', label:'Bloggers',     title:'Blog Content Strategy',   desc:'Collect article ideas and check relevant search results before choosing a topic.' },
+              { tag:'kw-tag-b', label:'YouTubers',    title:'Video SEO',               desc:'Review suggested questions your video could answer.' },
+              { tag:'kw-tag-p', label:'E-commerce',   title:'Product Page Optimization',desc:'Review phrases marked commercial or transactional when planning a product page.' },
+              { tag:'kw-tag-g', label:'Agencies',     title:'Client SEO Campaigns',    desc:'Collect ideas for a client’s topic and export the list to review in a spreadsheet.' },
+              { tag:'kw-tag-b', label:'Freelancers',  title:'Content Writing Briefs',  desc:'Use related phrases as ideas for sections of a content brief.' },
+              { tag:'kw-tag-p', label:'Startups',     title:'Landing Page Copy',       desc:'Use the intent labels to review phrases for a landing page.' },
             ].map((c,i)=>(
               <article className="kw-case-card" key={i}>
                 <div className={`kw-case-tag ${c.tag}`}>{c.label}</div>

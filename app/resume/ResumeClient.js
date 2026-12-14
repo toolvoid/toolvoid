@@ -14,7 +14,7 @@ const FAQS = [
   { q: "Is the ToolVoid resume builder free?", a: "Yes. You can create a resume and export it without an account or watermark." },
   { q: "Where is my resume saved?", a: "Your progress is saved in this browser so you can return on the same device. ToolVoid does not receive your resume details." },
   { q: "Which formats can I export?", a: "Download a PDF to send with applications. Export JSON to back up your resume or reopen it in another browser." },
-  { q: "How does the applicant tracking system (ATS) check work?", a: "It checks for common sections and contact details. Use the score as an editing checklist. Employers may use different screening criteria." },
+  { q: "How does the applicant tracking system (ATS) check work?", a: "It checks for details such as contact information, a summary, experience, and education. The PDF export contains images of your pages, so check the employer’s requirements if they need selectable text." },
   { q: "How can I tailor a resume to a vacancy?", a: "Put the most relevant experience first, describe what you achieved, and use terms from the job description where they match your experience. Check links, dates, and page breaks in the PDF." },
 ];
 
@@ -151,18 +151,18 @@ const CSS = `
 // ─── LANDING PAGE ─────────────────────────────────────────────────────────────
 function LandingPage({ onStart }) {
   const FEATURES = [
-    { icon:'📄', title:'50+ Premium Templates', desc:'Professional, creative, minimal, tech, elegant — every category covered. Real templates that actually look great.' },
-    { icon:'🤖', title:'ATS Score Checker', desc:'Instantly see how well your resume will score with Applicant Tracking Systems. Real-time feedback as you type.' },
-    { icon:'🎯', title:'Keyword Optimizer', desc:'Paste any job description, extract required keywords, and see exactly which ones your resume is missing.' },
-    { icon:'⬇️', title:'PDF & JSON Export', desc:'Export your resume as a high-quality PDF ready for job applications, or save as JSON to continue later.' },
+    { icon:'📄', title:'Resume Templates', desc:'Browse layouts by category and preview them with your details.' },
+    { icon:'🤖', title:'ATS Score Checker', desc:'Check which common sections and contact details you have filled in.' },
+    { icon:'🎯', title:'Keyword Optimizer', desc:'Paste a job description to compare recognized skills and qualifications against your resume text.' },
+    { icon:'⬇️', title:'PDF & JSON Export', desc:'Save the resume as a PDF or export a JSON backup to reopen later.' },
     { icon:'🎨', title:'Full Customizer', desc:'Colors, fonts, spacing, section headers, skill styles — every visual detail is yours to control.' },
-    { icon:'🔒', title:'100% Private', desc:'Your resume is saved in your browser. You can start without an account.' },
+    { icon:'🔒', title:'Browser Storage', desc:'Your resume is saved in your browser. You can start without an account.' },
   ]
   const STEPS = [
     { n:'01', icon:'👤', title:'Fill Your Details', desc:'Work through 9 sections — personal info, experience, skills, projects and more.' },
-    { n:'02', icon:'🎨', title:'Pick a Template', desc:'Choose from 50+ templates and customize colors, fonts, and layout to match your style.' },
-    { n:'03', icon:'🤖', title:'Check ATS Score', desc:'Get instant feedback on how well your resume reads to automated screening systems.' },
-    { n:'04', icon:'⬇️', title:'Export & Apply', desc:'Download as PDF instantly. No watermarks, no sign-up, no charge — completely free.' },
+    { n:'02', icon:'🎨', title:'Pick a Template', desc:'Choose a template and adjust its colors, fonts, or spacing.' },
+    { n:'03', icon:'🤖', title:'Check ATS Score', desc:'Use the checklist to spot missing details before export.' },
+    { n:'04', icon:'⬇️', title:'Export & Apply', desc:'Download a PDF copy or export your resume data to keep editing later.' },
   ]
 
   const [openFaq, setOpenFaq] = useState(null);
@@ -210,7 +210,7 @@ function LandingPage({ onStart }) {
             Resume Builder
           </h1>
           <p className="rf-hero-sub">
-            50+ ATS-optimized templates, real-time preview, keyword optimizer, and PDF export — all free, all in your browser, all in under 5 minutes.
+            Choose a template, edit your experience and skills, and preview your resume before exporting a PDF.
           </p>
           <div className="rf-hero-btns">
             <button className="rf-btn-primary" onClick={onStart}>
@@ -223,7 +223,7 @@ function LandingPage({ onStart }) {
             </button>
           </div>
           <div className="rf-stats">
-            {[['50+','Templates'],['9','Sections'],['ATS','Checker'],['PDF','Export']].map(([n,l]) => (
+            {[[Object.keys(TEMPLATES).length,'Templates'],[EDITOR_SECTIONS.length,'Sections'],['PDF','Export']].map(([n,l]) => (
               <div className="rf-stat" key={l}>
                 <div className="rf-stat-n">{n}</div>
                 <div className="rf-stat-l">{l}</div>
@@ -237,8 +237,7 @@ function LandingPage({ onStart }) {
       <section className="rf-sec rf-bg2" id="rf-features">
         <div className="rf-sec-inner">
           <div className="rf-sec-label">✦ Why ToolVoid</div>
-          <h2 className="rf-sec-title">Everything You Need to Land the Job</h2>
-          <p className="rf-sec-sub">Built for developers, designers, MBAs, and everyone in between.</p>
+          <h2 className="rf-sec-title">Resume Builder Features</h2>
           <div className="rf-features">
             {FEATURES.map((f, i) => (
               <article className="rf-feat" key={i}>
@@ -273,9 +272,9 @@ function LandingPage({ onStart }) {
       {/* TEMPLATE SHOWCASE */}
       <section className="rf-sec rf-bg2" id="rf-templates">
         <div className="rf-sec-inner">
-          <div className="rf-sec-label">🎨 50+ Templates</div>
-          <h2 className="rf-sec-title">A Template for Every Role</h2>
-          <p className="rf-sec-sub">Professional, creative, minimal, tech, elegant, India-specific — pick your style.</p>
+          <div className="rf-sec-label">🎨 Resume Templates</div>
+          <h2 className="rf-sec-title">Preview the Templates</h2>
+          <p className="rf-sec-sub">These previews use a sample resume to show each layout.</p>
           <div className="rf-tmpl-scroll">
             {showcaseTemplates.map(([key, tmpl]) => (
               <div className="rf-tmpl-thumb" key={key} onClick={onStart}>
@@ -293,7 +292,7 @@ function LandingPage({ onStart }) {
           </div>
           <div style={{ textAlign: 'center', marginTop: '2rem' }}>
             <button className="rf-btn-primary" onClick={onStart} style={{ display: 'inline-flex' }}>
-              <span>See All 50 Templates →</span>
+              <span>See All Templates →</span>
             </button>
           </div>
         </div>
@@ -309,9 +308,9 @@ function LandingPage({ onStart }) {
             {[
               { icon:'👨‍💻', tag:'Developers', color:'#4ECDC4', title:'Tech & Engineering', desc:'GitHub-style, terminal, dark mode, skill-first templates. Show your stack, projects, and open source contributions.' },
               { icon:'🎨', tag:'Design', color:'#A78BFA', title:'Designers & Creatives', desc:'Portfolio-first layouts, sidebar templates, and visual-heavy formats. Let your work speak loud.' },
-              { icon:'📊', tag:'Business', color:'#F59E0B', title:'MBA & Management', desc:'Executive summary formats, KPI-focused layouts, and consulting-style templates trusted by B-school grads.' },
+              { icon:'📊', tag:'Business', color:'#F59E0B', title:'MBA & Management', desc:'Use the summary and experience sections to show what you led and what changed.' },
               { icon:'🎓', tag:'Students', color:'#34D399', title:'Fresh Graduates', desc:'Education-first, campus, and intern templates. Maximize limited experience with strong formatting.' },
-              { icon:'🇮🇳', tag:'India', color:'#FF6B6B', title:'India Job Market', desc:'Naukri-style, Delhi formal, Mumbai pro, and Bengaluru tech templates optimized for Indian job portals.' },
+              { icon:'🇮🇳', tag:'India', color:'#FF6B6B', title:'India Job Market', desc:'Browse layouts in the India category.' },
               { icon:'🚀', tag:'Startups', color:'#60A5FA', title:'Startup & Product Roles', desc:'Modern, clean layouts that highlight product thinking, metrics, and fast career growth.' },
             ].map((u, i) => (
               <article className="rf-feat" key={i}>
@@ -330,15 +329,15 @@ function LandingPage({ onStart }) {
         <div className="rf-sec-inner" style={{ display:'flex', gap:'4rem', alignItems:'center', flexWrap:'wrap' }}>
           <div style={{ flex: '1 1 320px' }}>
             <div className="rf-sec-label">🤖 ATS Intelligence</div>
-            <h2 className="rf-sec-title">Beat the Bots Before They Read Your Resume</h2>
+            <h2 className="rf-sec-title">Check Resume Details Before Exporting</h2>
             <p className="rf-sec-sub">Use the applicant tracking system (ATS) check to spot missing sections and contact details before you export.</p>
             <div style={{ marginTop:'2rem', display:'flex', flexDirection:'column', gap:'1rem' }}>
               {[
-                { icon:'📧', text:'Checks for email, phone, location, LinkedIn' },
-                { icon:'📝', text:'Scores your professional summary quality' },
-                { icon:'💼', text:'Verifies work experience is properly listed' },
-                { icon:'⚡', text:'Validates skills section completeness' },
-                { icon:'🎓', text:'Checks education formatting' },
+                { icon:'📧', text:'Checks for email, phone, and a LinkedIn profile' },
+                { icon:'📝', text:'Checks whether a professional summary is present' },
+                { icon:'💼', text:'Looks for listed employers' },
+                { icon:'⚡', text:'Checks whether you listed skills' },
+                { icon:'🎓', text:'Looks for a school or institution' },
               ].map((item,i) => (
                 <div key={i} style={{ display:'flex', alignItems:'center', gap:'0.75rem' }}>
                   <span style={{ fontSize:'1.2rem' }}>{item.icon}</span>
@@ -354,24 +353,11 @@ function LandingPage({ onStart }) {
                 {['#FF5F57','#FFBD2E','#28CA41'].map((c,i)=><span key={i} style={{width:10,height:10,borderRadius:'50%',background:c,display:'inline-block'}}/>)}
                 <span style={{ color:'rgba(255,255,255,0.3)', fontSize:'0.75rem', marginLeft:8 }}>Example resume check</span>
               </div>
-              {[
-                { label:'✅ Email address', score:'+12', color:'#4ECDC4' },
-                { label:'✅ Phone number', score:'+10', color:'#4ECDC4' },
-                { label:'✅ Professional summary', score:'+15', color:'#4ECDC4' },
-                { label:'✅ Work experience listed', score:'+20', color:'#4ECDC4' },
-                { label:'⚠️ LinkedIn profile missing', score:'+0', color:'#F59E0B' },
-                { label:'✅ Skills section filled', score:'+13', color:'#4ECDC4' },
-                { label:'✅ PDF format (ATS-safe)', score:'+10', color:'#4ECDC4' },
-              ].map((item,i) => (
-                <div key={i} style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.6rem', fontSize:'0.8rem' }}>
-                  <span style={{ color: item.color }}>{item.label}</span>
-                  <span style={{ color: item.color, fontWeight:700 }}>{item.score}</span>
+              {checkATS(SAMPLE_RESUME).tips.map(({ status, msg }) => (
+                <div key={msg} style={{ color: status === 'pass' ? '#4ECDC4' : '#F59E0B', marginBottom:'0.6rem', fontSize:'0.8rem' }}>
+                  {status === 'pass' ? '✓ ' : 'Review: '}{msg}
                 </div>
               ))}
-              <div style={{ borderTop:'1px solid rgba(255,255,255,0.1)', marginTop:'1rem', paddingTop:'1rem', display:'flex', justifyContent:'space-between' }}>
-                <span style={{ color:'rgba(255,255,255,0.5)', fontSize:'0.85rem' }}>Total ATS Score</span>
-                <span style={{ color:'#FF6B6B', fontSize:'1.1rem', fontWeight:800 }}>80/100</span>
-              </div>
             </div>
           </div>
         </div>
@@ -409,13 +395,13 @@ function LandingPage({ onStart }) {
         <div style={{ maxWidth: 640, margin: '0 auto' }}>
           <div style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'0.35rem 1rem', background:'rgba(255,107,107,0.1)', border:'1px solid rgba(255,107,107,0.25)', borderRadius:99, fontSize:'0.72rem', fontWeight:600, color:'#FF6B6B', letterSpacing:'0.05em', marginBottom:'1.5rem', fontFamily:"'DM Mono',monospace" }}>
             <span style={{width:6,height:6,borderRadius:'50%',background:'#FF6B6B',display:'inline-block'}}/>
-            Free · No Login · Ready in 5 Minutes
+            Free · No Sign-In
           </div>
           <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 'clamp(2rem,5vw,3rem)', fontWeight: 800, letterSpacing: '-.04em', marginBottom: '1rem', lineHeight:1.1 }}>
-            Your next job starts with<br/>a great resume.
+            Start Your Resume
           </h2>
           <p style={{ color: '#9494aa', fontSize: '1.05rem', marginBottom: '2.5rem', lineHeight: 1.75 }}>
-            50+ templates, ATS checker, keyword optimizer, PDF export.<br/>All free. All private. No catch.
+            Add your own details or start from the sample resume.
           </p>
           <div style={{ display:'flex', gap:'1rem', justifyContent:'center', flexWrap:'wrap' }}>
             <button className="rf-btn-primary" onClick={onStart} style={{ fontSize: '1rem', padding: '0.9rem 2.2rem' }}>

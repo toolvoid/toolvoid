@@ -850,7 +850,7 @@ export default function LoanEligibilityPage() {
     const suggestions = [];
     if (fixedExpenses > grossIncome * 0.4) suggestions.push('Your expenses are eating a large part of income. Trim recurring subscriptions, rent overhead, or lifestyle leaks first.');
     if (currentEMI > grossIncome * 0.2) suggestions.push('Existing EMI load is already high. Closing a small current loan can quickly improve eligibility.');
-    if (riskLevel === 'risky') suggestions.push('You are in the risky zone. Aim to keep total EMI below 40% of household income for safer approval odds.');
+    if (riskLevel === 'risky') suggestions.push('Your repayments are high relative to income under this calculator’s assumptions. Try a smaller loan or lower existing payments.');
     if (maxAffordableEMI < grossIncome * 0.2) suggestions.push('Your affordability is tight. Even a modest salary raise or side income can create a sharp jump in eligible loan size.');
     if (suggestions.length === 0) suggestions.push('Your current profile looks healthy. Negotiate for a lower rate to stretch eligibility without increasing stress.');
 
@@ -990,9 +990,7 @@ export default function LoanEligibilityPage() {
         <section className="loan-hero">
           <div className="loan-hero-copy">
             <div className="loan-badge">Loan eligibility + financial health analyzer</div>
-            <h1 className="loan-title">
-              Know what you can borrow <span>before the bank tells you.</span>
-            </h1>
+            <h2 className="loan-title">Estimate your <span>borrowing capacity</span></h2>
             <p className="loan-sub">
               Analyze DTI, estimate safe EMI, model salary growth, compare loan tenures, and see whether your finances support the home or personal loan you want, all in one live dashboard.
             </p>
@@ -1276,7 +1274,7 @@ export default function LoanEligibilityPage() {
               <div className="loan-meter" aria-label="Affordability score">
                 <span style={{ width: `${derived.rawScore}%` }} />
               </div>
-              <div className="loan-note">A stronger score usually means better breathing room, smoother approvals, and less repayment stress.</div>
+              <div className="loan-note">This score summarizes your income and repayment assumptions. Lenders make their own decisions.</div>
             </div>
 
             <div className="loan-card loan-panel">

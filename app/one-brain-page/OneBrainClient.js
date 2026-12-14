@@ -38,8 +38,8 @@ const features = [
   ['◈', 'Private memories and review', 'See context before it is sent to an AI.'],
   ['◷', 'Pending memories', 'Review items before they are saved.'],
   ['▤', 'Insights', 'Activity, Evaluation, and Status views show usage, retrieval quality, and health.'],
-  ['↻', 'Clear error codes', 'OB-... errors include built-in Retry actions, with a graphics fallback for machines where the GPU crashes.'],
-  ['⌁', 'Offline use', 'Work fully offline after the first-time roughly 130 MB embedding model download.'],
+  ['↻', 'Clear error codes', 'The app offers retry options for some errors and a fallback if graphics fail.'],
+  ['⌁', 'Offline use', 'Save and search memories offline after the first download of the search files.'],
 ];
 
 const howSteps = [
@@ -47,7 +47,7 @@ const howSteps = [
   ['Install or run it.', 'Follow the steps in Install for your operating system.'],
   ['Create your vault.', 'Set a master password and save the recovery file somewhere safe.'],
   ['Add or import memories.', 'Bring your existing memories into One Brain.'],
-  ['Run your first search.', 'Internet is needed once for the roughly 130 MB local model. If it fails, connect and press Retry for OB-EMBED-001; it also recovers after reconnecting.'],
+  ['Run your first search.', 'You need an internet connection to download the search files on first use. If it fails, reconnect and choose Retry.'],
   ['Connect an AI.', 'Open Settings → Connections to set up an MCP client, local proxy, or browser extension.'],
   ['Search and chat.', 'Find memories, chat with them, and review context before sending.'],
 ];
@@ -55,7 +55,7 @@ const howSteps = [
 const helpItems = [
   ['App will not start on Linux', <>Make sure the downloaded file is allowed to run as a program. If your system reports that FUSE is missing, install the FUSE 2 compatibility package for your Linux distribution.</>],
   ['Window is blank or graphics crash', <>Open Settings → Graphics mode → Software. On Wayland, run with <code>ONE_BRAIN_OZONE=auto</code> to see terminal logs.</>],
-  ['Semantic search needs attention / OB-EMBED-001', <>The first model download needs internet. Connect and press Retry; it also recovers after reconnecting.</>],
+  ['Search by meaning is unavailable', <>Connect to the internet and choose Retry to download the search files.</>],
   ['I forgot my master password', <>Use the encrypted recovery file saved when you created the vault. Without it, the data cannot be recovered; this is by design.</>],
   ['Where is my data?', <>On Linux, data is in <code>~/.config/one-brain</code> and is encrypted.</>],
   ['Does One Brain send my data anywhere?', <>There is no One Brain cloud server. If you send context to an online AI provider, that provider receives it.</>],
@@ -121,7 +121,7 @@ function DownloadCard({ item, recommended }) {
       {item.href ? (
         <>
           <span className="ob-version">Latest release</span>
-          <p className="ob-size">64-bit Linux · About 192 MiB</p>
+          <p className="ob-size">64-bit Linux · AppImage</p>
           <a className="ob-btn primary" href={item.href}>Download for Linux</a>
         </>
       ) : (

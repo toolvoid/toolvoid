@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import MobileHome from '../components/MobileHome';
+import MobileToolIcon from '../components/MobileToolIcon';
 import useTilt from '../components/useTilt';
 import ToolIcon3D, {
   AudienceIcon3D,
@@ -12,28 +12,28 @@ import ToolIcon3D, {
 } from '../components/ToolIcon3D';
 
 const tools = [
-  { name: 'Site Maker', desc: 'Build a responsive website visually with drag, drop and no code', href: '/site-maker', tag: 'NEW', delay: '.02s', color: '#22D3EE', featured: true },
+  { name: 'Site Maker', desc: 'Arrange sections and design pages with a visual editor', href: '/site-maker', tag: 'NEW', delay: '.02s', color: '#22D3EE', featured: true },
   { name: 'Script Generator', desc: 'Generate timed AI video scripts with narration & visuals', href: '/story', tag: 'AI', delay: '.05s', color: '#A78BFA', featured: true },
-  { name: 'Hashtag Generator', desc: 'Smart hashtags for Instagram, YouTube & Twitter', href: '/hashtag', tag: 'AI', delay: '.1s', color: '#FF6B6B' },
-  { name: 'Image Generator', desc: 'Generate AI images from text prompts with daily free credits', href: '/imagegen', tag: 'AI', delay: '.15s', color: '#F59E0B' },
-  { name: 'Keyword Generator', desc: 'Find best SEO keywords for your content instantly', href: '/keyword', tag: 'SEO', delay: '.2s', color: '#34D399' },
+  { name: 'Hashtag Generator', desc: 'Get AI hashtag ideas for your topic and platform', href: '/hashtag', tag: 'AI', delay: '.1s', color: '#FF6B6B' },
+  { name: 'Image Generator', desc: 'Generate images from a description and style choices', href: '/imagegen', tag: 'AI', delay: '.15s', color: '#F59E0B' },
+  { name: 'Keyword Generator', desc: 'Get keyword ideas and related questions for a topic', href: '/keyword', tag: 'SEO', delay: '.2s', color: '#34D399' },
   { name: 'Image Toolkit', desc: 'Resize, compress & convert images in one place', href: '/image-tools', tag: 'Image', delay: '.25s', color: '#FFD93D' },
-  { name: 'PDF to Image', desc: 'Extract high-quality images from any PDF file', href: '/pdf', tag: 'PDF', delay: '.3s', color: '#FF9A3C' },
-  { name: 'Passport Photo', desc: 'Resize photos to passport size instantly free', href: '/passport', tag: 'Photo', delay: '.35s', color: '#60A5FA' },
+  { name: 'PDF to Image', desc: 'Turn selected PDF pages into JPG, PNG, or WebP images', href: '/pdf', tag: 'PDF', delay: '.3s', color: '#FF9A3C' },
+  { name: 'Passport Photo', desc: 'Crop a portrait to a passport or ID photo preset', href: '/passport', tag: 'Photo', delay: '.35s', color: '#60A5FA' },
   { name: 'Indian Form Photo Compressor', desc: 'Resize photos and signatures for NEET, SSC, PAN, banking and more', href: '/indian-forms', tag: 'Photo', delay: '.38s', color: '#2563EB' },
-  { name: 'QR Generator', desc: 'Generate QR codes for any URL or text instantly', href: '/qr', tag: 'Utility', delay: '.4s', color: '#00FFB2' },
-  { name: 'Password Generator', desc: 'Generate strong, secure random passwords instantly', href: '/password', tag: 'Security', delay: '.45s', color: '#F472B6' },
-  { name: 'Domain Checker', desc: 'Check domain availability across all extensions', href: '/domain', tag: 'Utility', delay: '.5s', color: '#00C9FF' },
-  { name: 'Unit Converter', desc: 'Convert length, weight, temperature and more instantly', href: '/unit', tag: 'Utility', delay: '.55s', color: '#6BCB77' },
-  { name: 'Base64 Encoder', desc: 'Encode and decode Base64 strings in one click', href: '/base64', tag: 'Dev', delay: '.6s', color: '#C77DFF' },
+  { name: 'QR Generator', desc: 'Make a QR code for a link, text, or contact details', href: '/qr', tag: 'Utility', delay: '.4s', color: '#00FFB2' },
+  { name: 'Password Generator', desc: 'Choose a length and character types for a random password', href: '/password', tag: 'Security', delay: '.45s', color: '#F472B6' },
+  { name: 'Domain Checker', desc: 'Look up a name across supported domain extensions', href: '/domain', tag: 'Utility', delay: '.5s', color: '#00C9FF' },
+  { name: 'Unit Converter', desc: 'Convert length, mass, temperature, and other measurements', href: '/unit', tag: 'Utility', delay: '.55s', color: '#6BCB77' },
+  { name: 'Base64 Encoder', desc: 'Encode or decode text and files using Base64', href: '/base64', tag: 'Dev', delay: '.6s', color: '#C77DFF' },
   { name: 'EMI Calculator', desc: 'Calculate loan EMI with interest & amortization chart', href: '/emi', tag: 'Finance', delay: '.65s', color: '#FB923C' },
-  { name: 'Loan Eligibility', desc: 'Check home & personal loan eligibility instantly', href: '/loan', tag: 'Finance', delay: '.7s', color: '#E879F9' },
-  { name: 'Invoice Generator', desc: 'Create professional invoices and download them as PDF free', href: '/invoice', tag: 'Business', delay: '.75s', color: '#38BDF8' },
-  { name: 'Word Counter', desc: 'Count words, characters and estimate reading time instantly', href: '/word-counter', tag: 'Content', delay: '.8s', color: '#4D96FF' },
-  { name: 'JSON Formatter', desc: 'Format, validate and beautify JSON instantly', href: '/json', tag: 'Dev', delay: '.85s', color: '#86EFAC' },
-  { name: 'Text to Speech', desc: 'Convert text into natural voice instantly free', href: '/tts', tag: 'Voice', delay: '.9s', color: '#4D96FF' },
-  { name: 'Resume Builder', desc: 'Multiple templates, PDF export, quick browser workflow', href: '/resume', tag: 'Career', delay: '1s', color: '#FF6B6B' },
-  { name: 'Capsule Manager', desc: 'Save AI conversations as capsules. Never lose context again.', href: '/capsule-manager', tag: 'NEW', delay: '1.05s', color: '#a78bfa' },
+  { name: 'Loan Eligibility', desc: 'Estimate borrowing capacity from income and expenses', href: '/loan', tag: 'Finance', delay: '.7s', color: '#E879F9' },
+  { name: 'Invoice Generator', desc: 'Create an itemized invoice and download it as a PDF', href: '/invoice', tag: 'Business', delay: '.75s', color: '#38BDF8' },
+  { name: 'Word Counter', desc: 'Count words and characters and estimate reading time', href: '/word-counter', tag: 'Content', delay: '.8s', color: '#4D96FF' },
+  { name: 'JSON Formatter', desc: 'Format or minify JSON and check its syntax', href: '/json', tag: 'Dev', delay: '.85s', color: '#86EFAC' },
+  { name: 'Text to Speech', desc: 'Listen to text with the voices available in your browser', href: '/tts', tag: 'Voice', delay: '.9s', color: '#4D96FF' },
+  { name: 'Resume Builder', desc: 'Choose a template, enter your experience, and export a PDF', href: '/resume', tag: 'Career', delay: '1s', color: '#FF6B6B' },
+  { name: 'Capsule Manager', desc: 'Save and reuse chat context with a desktop app', href: '/capsule-manager', tag: 'NEW', delay: '1.05s', color: '#a78bfa' },
 ];
 
 const toolsByHref = Object.fromEntries(tools.map((tool) => [tool.href, tool]));
@@ -74,27 +74,16 @@ const toolCategories = [
 ];
 
 const audiences = [
-  { title: 'Creators', desc: 'Stories, hashtags, AI images and export-ready assets in minutes.', color: '#00FFB2', type: 'creators' },
-  { title: 'Developers', desc: 'Domain checker, QR, JSON-like utilities and quick browser workflows.', color: '#4D96FF', type: 'developers' },
-  { title: 'Students', desc: 'Resume builder, PDF tools, word utilities and study-friendly helpers.', color: '#FFD93D', type: 'students' },
-  { title: 'Freelancers', desc: 'Client-ready tools that save time with focused workflows.', color: '#C77DFF', type: 'freelancers' },
+  { title: 'Creators', desc: 'Draft scripts, brainstorm hashtags, and generate images.', color: '#00FFB2', type: 'creators' },
+  { title: 'Developers', desc: 'Check domain names, format JSON, and work with Base64.', color: '#4D96FF', type: 'developers' },
+  { title: 'Students', desc: 'Build a resume, convert PDF pages, or check a word count.', color: '#FFD93D', type: 'students' },
+  { title: 'Freelancers', desc: 'Create itemized invoices and prepare images for client work.', color: '#C77DFF', type: 'freelancers' },
 ];
 
 const features = [
-  { t: 'Lightning Fast', d: 'Open a tool, drop your input and get results without setup screens.', color: '#00FFB2', type: 'fast' },
-  { t: 'Privacy First', d: 'Many flows stay in-browser so your files remain on your device.', color: '#4D96FF', type: 'privacy' },
-  { t: 'Works Everywhere', d: 'Desktop, tablet, or phone. No app download required.', color: '#C77DFF', type: 'everywhere' },
-  { t: 'Fair Daily Access', d: 'AI tools include clear daily limits so everyone gets a smooth run.', color: '#FF6B6B', type: 'signup' },
-  { t: 'Free Daily Credits', d: 'Core tools stay accessible, and AI tools include clear daily free usage.', color: '#FFD93D', type: 'free' },
-  { t: 'Always Improving', d: 'New utilities and polish keep shipping as the toolset growing.', color: '#6BCB77', type: 'improving' },
-];
-
-const comparisons = [
-  { feature: 'AI Access', us: 'Daily free credits', them: 'Usually paid plan' },
-  { feature: 'Cost', us: 'Free daily limits', them: '₹500+/mo' },
-  { feature: 'File Upload to Server', us: 'Often local', them: 'Usually required' },
-  { feature: 'Works in Browser', us: 'Yes', them: 'Not always' },
-  { feature: 'Instant Results', us: 'Built for speed', them: 'Depends on workflow' },
+  { t: 'Files processed in your browser', d: 'PDF, image, and photo tools read the files you select on your device.', color: '#4D96FF', type: 'privacy' },
+  { t: 'Google sign-in for AI', d: 'Sign in to generate scripts, hashtags, keywords, or images.', color: '#FF6B6B', type: 'signup' },
+  { t: 'Browser and desktop tools', d: 'Open web tools in your browser. Capsule Manager and One Brain are desktop downloads.', color: '#C77DFF', type: 'everywhere' },
 ];
 
 function AudienceCard({ a }) {
@@ -128,7 +117,7 @@ function ToolCard({ tool, index }) {
       onPointerMove={onPointerMove}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => { onPointerLeave(); setHovered(false); }}
-      className={`tc reveal ${tool.featured ? 'tc-feat' : ''}`}
+      className={`tc reveal ${tool.featured ? 'tc-feat' : ''}${tool.href === '/site-maker' ? ' tc-site-maker' : ''}`}
       style={{ '--reveal-delay': `${(index % 4) * 0.06}s`, '--tilt-angle': '5deg' }}
     >
       <div
@@ -149,7 +138,8 @@ function ToolCard({ tool, index }) {
             '--tool-shadow': `${tool.color}40`,
           }}
         >
-          <ToolIcon3D href={tool.href} color={tool.color} hovered={hovered} />
+          <div className="desktop-tool-icon"><ToolIcon3D href={tool.href} color={tool.color} hovered={hovered} /></div>
+          <div className="mobile-tool-icon" aria-hidden="true"><MobileToolIcon href={tool.href} color={tool.color} /></div>
         </div>
         <div className="tc-copy" style={{ transform: hovered ? 'translateZ(18px)' : 'translateZ(0px)' }}>
           <div className="tch">{tool.name}</div>
@@ -183,15 +173,22 @@ function OneBrainFeaturedCard() {
       </div>
       <div className="mystery-copy">
         <div className="mystery-label">New Desktop App</div>
-        <h3><Link href="/one-brain">One Brain: One Memory for Every AI.</Link></h3>
-        <p>A private, local-first memory for your AI tools. Free for Linux, Windows and macOS.</p>
+        <h3><Link href="/one-brain">One Brain</Link></h3>
+        <p>Save and search notes on your computer. Linux download available.</p>
       </div>
       <Link className="mystery-status" href="/one-brain#download">Download</Link>
     </div>
   );
 }
 
-export default function Home() {
+export default function Home({ dailyLimits }) {
+  const usage = [
+    { label: 'Cost', detail: 'Most browser utilities are free without an account.' },
+    { label: 'Daily AI limits', detail: `Per account: ${dailyLimits['story-generator']} scripts, ${dailyLimits['hashtag-generator']} hashtag sets, ${dailyLimits['keyword-generator']} keyword sets, and ${dailyLimits['image-generator']} images. Limits reset at midnight UTC (5:30 AM IST).` },
+    { label: 'AI input', detail: 'The AI providers receive your prompt and selected settings when you generate a result.' },
+    { label: 'Site Maker files', detail: 'The editor lets you pick media on your device and export the site as a ZIP.' },
+    { label: 'Privacy', detail: <>See the <Link className="content-link" href="/privacy">Privacy Policy</Link> for details about files, sign-in, and third-party services.</> },
+  ];
   const [toolSearch, setToolSearch] = useState('');
   const [activeToolTag, setActiveToolTag] = useState('All');
   const [desktopEffectsEnabled, setDesktopEffectsEnabled] = useState(false);
@@ -200,7 +197,8 @@ export default function Home() {
     .map((category) => ({
       ...category,
       tools: category.tools.filter((tool) => {
-        const matchesTag = activeToolTag === 'All' || tool.tag === activeToolTag;
+        const matchesTag = activeToolTag === 'All' || tool.tag === activeToolTag ||
+          (activeToolTag === 'Image' && (category.id === 'image-photo' || tool.href === '/pdf'));
         const query = toolSearch.trim().toLowerCase();
         const matchesSearch = !query || tool.name.toLowerCase().includes(query) || tool.desc.toLowerCase().includes(query);
         return matchesTag && matchesSearch;
@@ -231,6 +229,11 @@ export default function Home() {
     }, { threshold: 0.08 });
 
     elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [desktopEffectsEnabled, toolSearch, activeToolTag]);
+
+  useEffect(() => {
+    if (!desktopEffectsEnabled) return undefined;
     const banner = document.querySelector('.ob-home-tilt');
     const bannerMotionObserver = banner ? new IntersectionObserver((entries) => {
       entries.forEach((entry) => entry.target.classList.toggle('motion-near', entry.isIntersecting));
@@ -599,7 +602,6 @@ export default function Home() {
     bgCleanup = initBG();
 
     return () => {
-      observer.disconnect();
       bannerMotionObserver?.disconnect();
       hoverTargets.forEach((el) => {
         el.removeEventListener('mouseenter', enter);
@@ -635,12 +637,13 @@ export default function Home() {
       radial-gradient(circle at 50% 100%, rgba(199,125,255,.08), transparent 22%),
       linear-gradient(180deg,#050507 0%,#060609 34%,#0b1020 100%);
       overflow-x:hidden;
-      cursor:none;
     }
+    body:has(.desk[data-effects="true"]){cursor:none}
     body.hov #cur{width:16px;height:16px}
     body.hov #cur-r{width:50px;height:50px;border-color:rgba(0,255,178,.65)}
     .desk{display:block}
-    .mob{display:none}
+    .desktop-tool-icon{width:100%;height:100%}
+    .mobile-tool-icon{display:none}
     #cur{position:fixed;width:8px;height:8px;background:var(--g);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .15s,height .15s}
     #cur-r{position:fixed;width:30px;height:30px;border:1.5px solid rgba(0,255,178,.28);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .25s,height .25s,border-color .25s}
     @media(max-width:768px){body{cursor:auto}#cur,#cur-r{display:none}}
@@ -765,7 +768,6 @@ export default function Home() {
     .compare{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
     .cmp-row{padding:18px}
     .cmp-row strong{display:block;font-size:14px;color:#fff;margin-bottom:12px}
-    .cmp-us{display:block;font-size:20px;font-weight:800;color:var(--g);margin-bottom:6px}
     .cmp-them{display:block;font-size:13px;color:#8b94a2}
     .cta-box{padding:32px;border-radius:28px;background:linear-gradient(135deg,rgba(0,255,178,.1),rgba(255,229,0,.03) 56%,rgba(77,150,255,.08));border:1px solid rgba(0,255,178,.18)}
     .cta-kicker{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,255,178,.76);margin-bottom:12px}
@@ -783,7 +785,8 @@ export default function Home() {
     .footer-copy{font-size:14px;line-height:1.8;color:#8b94a2;margin-top:8px}
     .footer-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
     .footer-links a{color:#cbd5e1;text-decoration:none;font-size:14px}
-    .reveal{opacity:0;transform:translateY(22px);transition:opacity .5s var(--reveal-delay,0s),transform .5s var(--reveal-delay,0s)}
+    .desk[data-effects="true"] .reveal:not(.vis,.tools-categories *){opacity:0;transform:translateY(22px)}
+    .reveal{transition:opacity .5s var(--reveal-delay,0s),transform .5s var(--reveal-delay,0s)}
     .reveal.vis{opacity:1;transform:none}
     .reveal.vis.tc{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);transition:transform 65ms cubic-bezier(.2,.7,.2,1),opacity .5s var(--reveal-delay,0s)}
     .reveal.vis.ob-home-tilt{transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform 120ms ease-out,opacity .5s var(--reveal-delay,0s)}
@@ -806,10 +809,6 @@ export default function Home() {
       .sh{font-size:48px}
       .cta-title{font-size:56px}
     }
-    @media (max-width:768px){
-      .desk{display:none}
-      .mob{display:block}
-    }
     @media (max-width:640px){
       .mystery-tool-card{align-items:flex-start;gap:16px;min-height:180px;padding:24px 20px}
       .mystery-core{flex-basis:64px;width:64px;height:64px;border-radius:18px;font-size:40px}
@@ -826,16 +825,44 @@ export default function Home() {
     }
     @media (max-width:768px){
       .desk .reveal,.desk .reveal.vis,.desk .reveal.vis.tc,.desk .reveal.vis.ob-home-tilt{opacity:1!important;transform:none!important}
+      .wrap{max-width:560px;padding:18px 18px 80px}
+      .hero{padding:60px 4px 36px;text-align:center;gap:26px}
+      .hero-title{font-size:clamp(48px,13vw,90px)}
+      .hero-desc{max-width:340px;margin:0 auto 28px}
+      .hero-actions{flex-direction:column;gap:12px}
+      .hp-card{display:none}
+      .hp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .sh{font-size:clamp(36px,10vw,52px)}
+      .home-tool-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+      .home-tool-tag{flex-shrink:0}
+      .tools-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      .tool-category,.tool-row{display:contents}
+      .tool-category-head,.desktop-tool-icon{display:none}
+      .mobile-tool-icon{display:block}
+      .tool-row .tc{min-width:0}
+      .mystery-tool-card,.tc-site-maker,.home-tool-empty{grid-column:1/-1}
+      .tc .tc-inner{min-height:140px;padding:18px 14px;border-radius:20px;display:flex;align-items:flex-start;flex-direction:column;gap:0}
+      .tc-site-maker .tc-inner{flex-direction:row;align-items:center;gap:14px}
+      .tc .tc-icon{width:44px;height:44px;margin:0 0 8px;transform:none!important}
+      .tc-site-maker .tc-icon{margin:0}
+      .tc .tc-copy{transform:none!important}
+      .tc .tct{position:static;order:-1;align-self:flex-start;font-size:9px;padding:2px 6px;margin-bottom:5px}
+      .tc-site-maker .tc-inner{flex-wrap:wrap}
+      .tc-site-maker .tct{width:100%;margin-bottom:0}
+      .tc-site-maker .tc-copy{flex:1}
+      .tc .tch{font-size:14px;margin-bottom:4px}
+      .tc .tcd{font-size:11px;line-height:1.6}
+      .tc .tca{font-size:9px;margin-top:9px}
+      .aud-grid,.feature-grid,.compare{grid-template-columns:minmax(0,1fr);gap:12px}
+      .aud-card,.fc{padding:20px 16px}
+      .aud-icon,.fc-icon{display:none}
     }
   `;
 
   return (
     <>
       <style>{css}</style>
-      <div className="mob">
-        <MobileHome embedded />
-      </div>
-      <div className="desk">
+      <div className="desk" data-effects={desktopEffectsEnabled}>
         <SharedRendererProvider>
           <div className="home">
             <div id="cur" />
@@ -854,15 +881,13 @@ export default function Home() {
             <div className="wrap">
               <section className="hero">
                 <div className="hero-copy">
-                  <div className="eyebrow">Daily AI Credits. Browser First.</div>
                   <h1 className="hero-title">Free Tools For <span className="green">Creators</span> And Builders</h1>
                   <p className="hero-desc">
-                    ToolVoid brings together utilities for content, PDFs, finance, media, and developer workflows.
-                    Open a tool, drop your input, and get results without friction.
+                    Create scripts and images, work with PDFs and photos, or run everyday calculations.
                   </p>
                   <div className="hero-actions">
                     <a href="#tools" className="cta primary">Explore Tools</a>
-                    <a href="#compare" className="cta secondary">Why ToolVoid</a>
+                    <a href="#compare" className="cta secondary">Pricing &amp; Privacy</a>
                   </div>
                 </div>
 
@@ -870,27 +895,27 @@ export default function Home() {
                   <div className="hp-card">
                     <div className="hp-top">
                       <div>
-                        <div className="hp-title">Instant Utility Stack</div>
-                        <div className="hp-copy">AI, PDFs, image tools, JSON, QR, password generation, finance helpers and more in one clean browser workspace.</div>
+                        <div className="hp-title">Tool directory</div>
+                        <div className="hp-copy">Use the directory to find a browser tool or desktop download.</div>
                       </div>
                     </div>
                   </div>
                   <div className="hp-grid">
                     <div className="mini">
                       <strong>{toolCount}</strong>
-                      <span>Live Utilities</span>
+                      <span>Listed Tools</span>
                     </div>
                     <div className="mini">
-                      <strong>Free tools</strong>
-                      <span>Free tools. AI features have daily limits.</span>
+                      <strong>Free utilities</strong>
+                      <span>Most need no sign-in</span>
                     </div>
                     <div className="mini">
-                      <strong>Local</strong>
-                      <span>Privacy Friendly</span>
+                      <strong>AI tools</strong>
+                      <span>Google sign-in</span>
                     </div>
                     <div className="mini">
-                      <strong>Fast</strong>
-                      <span>Built For Speed</span>
+                      <strong>Daily limits</strong>
+                      <span>For AI generations</span>
                     </div>
                   </div>
                 </div>
@@ -899,8 +924,7 @@ export default function Home() {
               <section className="section" id="tools">
                 <div className="section-head">
                   <div className="section-copy reveal">
-                    <h2 className="sh">Popular Tools</h2>
-                    <div className="sp">Launch the tools people keep coming back to, from AI workflows to PDF, image and developer utilities.</div>
+                    <h2 className="sh">Explore Tools</h2>
                   </div>
                 </div>
                 <div className="home-tool-controls">
@@ -943,50 +967,44 @@ export default function Home() {
               <section className="section" id="about">
                 <div className="section-head">
                   <div className="section-copy reveal">
-                    <h2 className="sh">Built For Real People</h2>
-                    <div className="sp">Every tool is designed to remove friction for everyday internet work.</div>
+                    <h2 className="sh">Tools by Task</h2>
                   </div>
                 </div>
                 <div className="aud-grid">
-                  {audiences.map((a, i) => <AudienceCard key={a.title} a={a} index={i} />)}
+                  {audiences.map((a) => <AudienceCard key={a.title} a={a} />)}
                 </div>
               </section>
 
               <section className="section" id="features">
                 <div className="section-head">
                   <div className="section-copy reveal">
-                    <h2 className="sh">Why ToolVoid</h2>
-                    <div className="sp">Fast loading, low friction, modern design and practical tools that feel useful on day one.</div>
+                    <h2 className="sh" id="how">Using ToolVoid</h2>
                   </div>
                 </div>
                 <div className="feature-grid">
-                  {features.map((f, i) => <FeatureCard key={f.t} f={f} index={i} />)}
+                  {features.map((f) => <FeatureCard key={f.t} f={f} />)}
                 </div>
               </section>
 
               <section className="section" id="compare">
                 <div className="section-head">
                   <div className="section-copy reveal">
-                    <h2 className="sh">Simple Comparison</h2>
-                    <div className="sp">The difference is less about hype and more about actually getting work done quickly.</div>
+                    <h2 className="sh" id="faq">Pricing &amp; Privacy</h2>
                   </div>
                 </div>
                 <div className="compare">
-                  {comparisons.map((c) => (
-                    <div key={c.feature} className="cmp-row reveal">
-                      <strong>{c.feature}</strong>
-                      <span className="cmp-us">{c.us}</span>
-                      <span className="cmp-them">{c.them}</span>
+                  {usage.map(({ label, detail }) => (
+                    <div key={label} className="cmp-row reveal">
+                      <strong>{label}</strong>
+                      <span className="cmp-them">{detail}</span>
                     </div>
                   ))}
                 </div>
               </section>
 
-              <section className="section">
+              <section className="section" id="cta">
                 <div className="cta-box reveal">
-                  <div className="cta-kicker">Ready To Start?</div>
-                  <h2 className="cta-title">Open A Tool And <span>Get Moving</span></h2>
-                  <div className="sp">Fast browser tools, fair daily AI access, and no setup maze for everyday workflows.</div>
+                  <h2 className="cta-title">Find Your <span>Tool</span></h2>
                   <div className="hero-actions" style={{ marginTop: 20 }}>
                     <a href="#tools" className="cta primary">Try Free Tools</a>
                     <Link href="/pdf" className="cta secondary">Open PDF Tool</Link>

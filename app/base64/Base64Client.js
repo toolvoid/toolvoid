@@ -504,7 +504,7 @@ export default function Base64Encoder() {
           <div className="b64-hero-content">
             <div className="b64-hero-badge">Runs in your browser</div>
             <h1>Base64 Encoder and Decoder</h1>
-            <p className="b64-hero-sub">Base64, URL encoding, HTML entities, hex, binary, and SHA hashes — all running entirely in your browser. Instant results, zero privacy risk.</p>
+            <p className="b64-hero-sub">Encode or decode Base64 in your browser. The extra tools support URL encoding, HTML entities, hex, binary, and text hashes.</p>
             <div className="b64-hero-actions">
               <a href="#b64-tool" className="b64-btn-primary"><span>Open Encoder</span><span>🔐</span></a>
               <a href="#b64-features" className="b64-btn-ghost"><span>See Features</span><span>↓</span></a>
@@ -782,10 +782,10 @@ export default function Base64Encoder() {
             <p className="b64-section-sub">No installs, no accounts, no data leaving your browser.</p>
             <div className="b64-features-grid">
               {[
-                { icon: '⚡', title: 'Instant Results', desc: 'Every character you type triggers an immediate encode/decode. No buttons, no debounce — pure live feedback.' },
-                { icon: '🔐', title: '100% Private', desc: 'All operations run entirely in your browser. No data is ever transmitted. Safe for passwords, tokens, and sensitive content.' },
+                { icon: '⚡', title: 'Instant Results', desc: 'The text result updates as you type.' },
+                { icon: '🔐', title: 'Browser Processing', desc: 'The tool encodes and decodes your input in this browser. Base64 does not encrypt your data.' },
                 { icon: '🖼️', title: 'Image & File Support', desc: 'Drag-and-drop any image or file to get its Base64 representation with a full data URI — ready to embed in HTML or CSS.' },
-                { icon: '#️⃣', title: '5 Hash Algorithms', desc: 'MD5 (pure JS), SHA-1, SHA-256, SHA-384, SHA-512. Generate cryptographic hashes instantly without any backend.' },
+                { icon: '#️⃣', title: '5 Hash Algorithms', desc: 'Generate a hash of text with MD5, SHA-1, SHA-256, SHA-384, or SHA-512.' },
                 { icon: '🛠️', title: '8 Encoding Modes', desc: 'URL encode/decode, HTML entities, hex, and binary — all in the Extra Tools tab. One tool for every encoding need.' },
                 { icon: '📊', title: 'Live Size Stats', desc: 'See input vs output byte sizes with animated progress bars. Understand the encoding overhead at a glance.' },
               ].map((f, i) => (
@@ -833,9 +833,9 @@ export default function Base64Encoder() {
               {[
                 { tag:'b64-tag-purple', label:'Frontend', title:'Inline Assets', desc:'Convert images to Base64 data URIs to embed directly in HTML/CSS without separate HTTP requests.' },
                 { tag:'b64-tag-green', label:'Backend', title:'API Payloads', desc:'Encode binary data for safe transmission in JSON, XML, or any text-based protocol.' },
-                { tag:'b64-tag-blue', label:'Security', title:'Token Inspection', desc:'Decode JWT tokens, OAuth credentials, and auth headers to inspect their payload instantly.' },
-                { tag:'b64-tag-purple', label:'DevOps', title:'Config & Secrets', desc:'Encode/decode secrets stored in environment variables, Kubernetes secrets, or .env files.' },
-                { tag:'b64-tag-green', label:'QA', title:'Hash Verification', desc:'Generate SHA-256 checksums to verify file integrity or compare content without running code locally.' },
+                { tag:'b64-tag-blue', label:'Text', title:'Read Encoded Text', desc:'Paste a Base64 string to view its decoded text.' },
+                { tag:'b64-tag-purple', label:'Files', title:'Encode a File', desc:'Choose a file to copy its Base64 representation.' },
+                { tag:'b64-tag-green', label:'QA', title:'Hash Verification', desc:'Compare the SHA-256 values of two text inputs.' },
                 { tag:'b64-tag-blue', label:'Email', title:'MIME Encoding', desc:'Encode attachments and non-ASCII content for safe transmission in email systems using standard Base64.' },
               ].map((c, i) => (
                 <article className="b64-case-card" key={i}>

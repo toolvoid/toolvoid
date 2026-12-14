@@ -3,12 +3,12 @@ import { createToolMetadata } from '../../lib/toolMetadata'
 
 export const metadata = {
   ...createToolMetadata('tts'),
-  title: 'Text to Speech Converter for Natural Audio | ToolVoid',
-  description: 'Convert text to natural speech instantly with ToolVoid. Choose a voice, adjust speed, and download audio for free with no signup required.',
+  title: 'Text to Speech | ToolVoid',
+  description: 'Listen to text with browser voices and adjust the speed and pitch. Supported browsers can record audio as WebM with permission.',
   alternates: { canonical: 'https://toolvoid.com/tts' },
   openGraph: {
-    title: 'Text to Speech Converter for Natural Audio | ToolVoid',
-    description: 'Convert text to natural speech instantly with ToolVoid and download audio with no signup.',
+    title: 'Text to Speech | ToolVoid',
+    description: 'Listen to text and adjust the voice, speed, and pitch.',
     url: 'https://toolvoid.com/tts',
     type: 'website',
   },
@@ -20,7 +20,7 @@ export default function Page() {
       <div style={{maxWidth: 1100, margin: '0 auto', padding: '2rem 1.5rem 0'}}>
         <h1 style={{fontSize: '2rem', fontWeight: 800, marginBottom: '0.75rem'}}>Free Text to Speech Converter Online</h1>
         <p style={{color: '#6b6b85', lineHeight: 1.7, fontSize: '1rem'}}>
-          Convert any text into natural-sounding speech instantly with our free online text to speech converter. Whether you need to listen to articles and documents hands-free, create voiceovers for videos and presentations, help children and students with reading comprehension, or assist users with visual impairments, our TTS tool delivers high-quality audio output in multiple voices and languages. Simply type or paste your text, choose from a variety of natural-sounding voices including male and female options in different accents, adjust the speaking rate and pitch to your preference, and click play. The audio streams directly in your browser with no downloads needed, or you can download the generated speech as an MP3 file for offline use and playback on any device. Use it to proofread your writing by hearing it read aloud — you will catch errors your eyes miss. Perfect for content creators, students, professionals, and anyone who prefers listening over reading. Completely free, unlimited usage, and works on any device with a modern browser.
+          Listen to text using the voices available in your browser. In supported Chromium browsers, you can record playback as WebM by sharing the current tab with audio.
         </p>
       </div>
       <TtsClient />
@@ -34,17 +34,17 @@ export default function Page() {
           {
             "@type": "Question",
             "name": "Is this text to speech converter free?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free with no limits on usage. Convert as much text as you need without signing up." }
+            "acceptedAnswer": { "@type": "Answer", "text": "You can use the tool without an account. The text box holds up to 5,000 characters." }
           },
           {
             "@type": "Question",
             "name": "Can I download the speech as an audio file?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes, you can download the generated speech as an MP3 file for offline playback on any device." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Supported Chromium browsers can record a WebM file when you share the current tab with audio." }
           },
           {
             "@type": "Question",
             "name": "What voices and languages are available?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Multiple voices are available including male and female options in various accents and languages, with adjustable speaking rate and pitch." }
+            "acceptedAnswer": { "@type": "Answer", "text": "The list depends on your browser and device. You can adjust the speaking rate and pitch." }
           }
         ]
       })}} />

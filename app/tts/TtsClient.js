@@ -429,9 +429,9 @@ export default function TextToSpeech() {
         </nav>
         <div className="wrap">
           <div className="header">
-            <div className="htag"><span className="hdot"/>Browser · Instant · Free</div>
+            <div className="htag"><span className="hdot"/>Browser Text to Speech</div>
             <div className="htitle">Text to <em>Voice</em></div>
-            <p className="hsub">Convert any text to natural speech instantly. <b>Works offline</b>, no server, 100% private.</p>
+            <p className="hsub">Choose a voice from your browser and adjust how it reads your text. Some voices may need an internet connection.</p>
           </div>
 
           <div className="grid">
@@ -502,7 +502,7 @@ export default function TextToSpeech() {
                     </>
                   )}
                   <button className="btn-sec" onClick={downloadAudio} disabled={!text.trim() || downloading}>
-                    ⬇ Save
+                    ⬇ Save Audio
                   </button>
                 </div>
 
@@ -563,7 +563,7 @@ export default function TextToSpeech() {
 
                 <div className="download-info">
                   <strong style={{color:'#79b7ff'}}>Download tip:</strong><br/>
-                  Save now records the current tab in supported Chromium browsers. When prompted, pick <strong>This Tab</strong> and turn on <strong>Share tab audio</strong> for a downloadable `.webm` voice file.
+                  Save Audio records the current tab in supported Chromium browsers. When prompted, pick <strong>This Tab</strong> and turn on <strong>Share tab audio</strong> to record a WebM audio file.
                 </div>
               </div>
             </div>

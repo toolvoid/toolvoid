@@ -1,30 +1,19 @@
 const SUPPLEMENTS = {
   'one-brain': {
     example: 'Search for a saved memory, then review its context before sending it to an online AI provider.',
-    steps: ['Download the Linux x64 build.', 'Install or run One Brain.', 'Create a vault with a master password and save the recovery file somewhere safe.', 'Add or import memories.', 'Search; the first search needs internet once to download the approximately 130 MB local model.', 'Open Settings → Connections to connect an MCP client, local proxy, or browser extension.', 'Search, chat with your memories, and review context before sending.'],
+    steps: ['Download the Linux x64 build.', 'Install or run One Brain.', 'Create a vault with a master password and save the recovery file somewhere safe.', 'Add or import memories.', 'Connect to the internet the first time you search by meaning so One Brain can download its search files.', 'Open Settings → Connections to connect an MCP client, local proxy, or browser extension.', 'Search, chat with your memories, and review context before sending.'],
     faqs: [
       ['Where are One Brain memories stored?', 'They are kept in an encrypted database on your computer; One Brain has no cloud server.'],
-      ['Does semantic search work offline?', 'The first search needs internet once to download the approximately 130 MB local embedding model. After that, One Brain works fully offline.'],
+      ['Does semantic search work offline?', 'Search by meaning works offline after One Brain downloads its search files.'],
       ['Does an online AI provider receive sent context?', 'Yes. If you send context to an online AI provider, that provider receives it. Review context before sending.'],
       ['Which computers are supported?', 'Linux x64 is available. Windows and macOS builds are paused while a startup bug is fixed.'],
-    ],
-  },
-  'capsule-manager': {
-    example: 'A developer can preserve an API decision and open migration questions before moving debugging into a fresh chat.',
-    steps: ['Write the goal, decisions, constraints, and next action.', 'Save the notes under a project name and useful tags.', 'Search for the capsule when returning to the work.', 'Review and update it before using the saved context.'],
-    faqs: [
-      ['Where are capsules saved?', 'They are stored in the browser profile and local site data used to create them.'],
-      ['Can I separate notes by project?', 'Yes. Use a recognizable capsule name and tags to distinguish projects or work stages.'],
-      ['Does a capsule update an AI conversation automatically?', 'No. Review the saved material and add it to the conversation where you want to continue.'],
-      ['What makes a useful capsule?', 'Include the goal, decisions, constraints, references, and next action; leave out credentials.'],
-      ['Will capsules appear in another browser?', 'Browser-local data is not automatically synchronized; use the available export or backup workflow.'],
     ],
   },
   hashtag: {
     heading: 'Use the hashtag generator controls',
     copy: 'The Topic field accepts up to 200 characters. Select a platform and category, choose 15, 20, or 30 hashtags, then select Generate Hashtags. The server sends the topic, platform, category, and count to Google Gemini.',
     example: 'Enter “sourdough bakery workshop”, select Instagram and General, choose 15, 20, or 30, and review the generated groups.',
-    steps: ['Enter a topic in the Topic field (up to 200 characters).', 'Choose a platform in Platform and a category in Category.', 'Choose 15, 20, or 30.', 'Select Generate Hashtags and review the high-volume, medium, and niche groups.'],
+    steps: ['Enter a topic in the Topic field (up to 200 characters).', 'Choose a platform in Platform and a category in Category.', 'Choose 15, 20, or 30.', 'Select Generate Hashtags and review the broad, more specific, and niche suggestions.'],
   },
   imagegen: {
     heading: 'Use the image generator controls',
@@ -65,10 +54,10 @@ const SUPPLEMENTS = {
     ],
   },
   domain: {
-    heading: 'Compare candidate names before registering a domain',
-    copy: 'The lookup checks a proposed name against supported extensions and can display registration information for domains already in use. It is useful during brand naming, before printing a campaign URL, or while investigating an existing site. Availability is a point-in-time result, not a reservation or purchase guarantee. Verify spelling, compare alternatives that are easy to pronounce, and confirm status directly with a registrar. For a company or product, research applicable trademark rights and social handles as well; an available domain does not by itself grant permission to use a brand.',
+    heading: 'Review domain lookup results',
+    copy: 'Use the DNS results to narrow your list, then check registration availability with a registrar. WHOIS can show registration information when the lookup returns it.',
     example: 'A design studio can compare its preferred name across a country-code extension and a familiar global domain.',
-    steps: ['Enter the exact proposed name.', 'Check relevant extensions and result status.', 'Review registration details when available.', 'Verify the final result with a registrar.'],
+    steps: ['Enter the exact proposed name.', 'Compare the DNS results for relevant extensions.', 'Review registration details when available.', 'Verify the final result with a registrar.'],
   },
   emi: {
     heading: 'Compare instalment scenarios before requesting a quote',
@@ -128,13 +117,13 @@ const SUPPLEMENTS = {
   },
   tts: {
     heading: 'Listen to a passage to check rhythm and pronunciation',
-    copy: 'Text to speech turns written passages into spoken playback, offering another way to review copy and an audio option for listeners. It can help proofread an announcement, rehearse language material, draft narration, or consume a page away from the screen. Choose a voice and supported language that fit the text, then listen for cadence as well as errors: names, abbreviations, and punctuation may sound unexpected. If audio export is available, check the downloaded file before sharing it. Speech output can support accessibility but should not replace a broader review of the content and interface.',
+    copy: 'Text to speech turns written passages into spoken playback, offering another way to review copy and an audio option for listeners. It can help proofread an announcement, rehearse language material, draft narration, or consume a page away from the screen. Choose a voice and supported language that fit the text, then listen for cadence as well as errors: names, abbreviations, and punctuation may sound unexpected. If you record the audio, listen to the downloaded file before sharing it. Speech output can support accessibility but should not replace a broader review of the content and interface.',
     example: 'A course author can listen to lesson instructions and catch sentences that are awkward to speak aloud.',
     steps: ['Enter or paste the passage.', 'Choose an available voice and language.', 'Adjust playback speed and listen.', 'Review pronunciation before exporting or sharing audio.'],
     faqs: [
       ['Can I choose a voice?', 'Select from the voices available in the interface and browser.'],
       ['Can playback speed be changed?', 'Use the speed control where it is offered.'],
-      ['Can speech be downloaded?', 'Use the audio export action if available for the selected voice.'],
+      ['Can speech be downloaded?', 'In supported Chromium browsers, select Save Audio and share the current tab with its audio to record a WebM file.'],
       ['Will names always sound right?', 'No. Check names, acronyms, and specialized vocabulary by listening.'],
       ['Does speech output replace accessibility testing?', 'No. Review the full experience with appropriate assistive technology.'],
     ],

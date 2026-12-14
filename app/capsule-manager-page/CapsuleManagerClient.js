@@ -6,32 +6,32 @@ const windowsDownload = 'https://github.com/toolvoid/toolvoid/releases/latest/do
 const steps = [
   {
     n: '01',
-    title: 'Get a Gemini API Key',
-    text: 'Go to aistudio.google.com → Sign in → Create API Key → Copy it',
+    title: 'Download Capsule Manager',
+    text: 'Choose the Linux or Windows download for your computer.',
   },
   {
     n: '02',
-    title: 'Download & Install Capsule Manager',
-    text: 'Download for your OS (Linux or Windows) and install it on your PC',
+    title: 'Open a Browser',
+    text: 'Start Capsule Manager, choose an installed browser, and select Open Browser.',
   },
   {
     n: '03',
-    title: 'Paste Your API Key',
-    text: 'Open Capsule Manager → Go to Settings → Paste your Gemini API key',
+    title: 'Open an AI Conversation',
+    text: 'Sign in to your AI service in the browser window opened by Capsule Manager.',
   },
   {
     n: '04',
-    title: 'Open Any AI in Your Browser',
-    text: 'Launch Chrome, Brave, or Edge → Open Claude, ChatGPT, Gemini, DeepSeek, or Grok',
+    title: 'Save the Current Chat',
+    text: 'Return to Capsule Manager and select Save Capsule to capture text from the chat.',
   },
   {
     n: '05',
-    title: 'Start Chatting & Save Capsules',
-    text: 'Capsule Manager reads your conversation automatically. When context fills up → Click "Save Capsule" → Select which AI to continue on → Done!',
+    title: 'Continue in Another Chat',
+    text: 'Open the saved capsule and copy its continuation prompt into the chat where you want to pick up.',
   },
 ]
 
-const providers = ['Google Gemini', 'OpenAI', 'Anthropic Claude', 'DeepSeek', 'Groq']
+const providers = ['Google Gemini', 'OpenAI', 'Anthropic Claude', 'DeepSeek', 'Grok']
 
 export default function CapsuleManagerClient() {
   return (
@@ -72,12 +72,12 @@ export default function CapsuleManagerClient() {
 
       <section className="cm-hero">
         <div className="cm-wrap">
-          <div className="cm-kicker">New Desktop Tool</div>
+          <div className="cm-kicker">Desktop App</div>
           <h1 className="cm-title"><span>Capsule</span> Manager</h1>
-          <p className="cm-subtitle">Never lose AI context again. Save your conversation, pick up exactly where you left off.</p>
+          <p className="cm-subtitle">Save text from an AI conversation on your computer and copy the saved context into another chat.</p>
           <div className="cm-hero-actions">
             <a className="cm-btn primary" href="#download">Download Now</a>
-            <a className="cm-btn" href="#setup">API Setup Guide</a>
+            <a className="cm-btn" href="#setup">Optional AI Summaries</a>
           </div>
         </div>
       </section>
@@ -86,7 +86,7 @@ export default function CapsuleManagerClient() {
         <div className="cm-wrap">
           <div className="cm-section-head">
             <h2 className="cm-h2">How It Works</h2>
-            <p className="cm-copy">Five steps from API key to portable AI context capsules.</p>
+            <p className="cm-copy">Save a capsule from a chat you open through the desktop app.</p>
           </div>
           <div className="cm-steps">
             {steps.map(step => (
@@ -104,13 +104,13 @@ export default function CapsuleManagerClient() {
         <div className="cm-wrap">
           <div className="cm-section-head">
             <h2 className="cm-h2">Download Capsule Manager</h2>
-            <p className="cm-copy">Install the desktop companion and keep your AI sessions moving.</p>
+            <p className="cm-copy">Choose a download for your operating system.</p>
           </div>
           <div className="cm-download">
             <a className="cm-btn primary" href={linuxDownload}>Download for Linux</a>
             <a className="cm-btn primary" href={windowsDownload}>Download for Windows</a>
           </div>
-          <p className="cm-requirement">Requires a Chromium-based browser — Chrome, Brave, or Edge</p>
+          <p className="cm-requirement">Use an installed browser such as Chrome, Brave, or Edge.</p>
 
           <div className="cm-install-guide" style={{marginTop: '30px', color: '#d9deea', fontSize: '15px', lineHeight: '1.7'}}>
             <h3 style={{fontSize: '20px', marginBottom: '12px', color: '#fff'}}>Installation Guide</h3>
@@ -122,7 +122,6 @@ export default function CapsuleManagerClient() {
             <div>
               <h4 style={{margin: '14px 0 8px', color: '#fff'}}>Windows Installation</h4>
               <p>Double-click the downloaded .exe file and follow the installer steps.</p>
-              <p>Capsule Manager will launch automatically after installation.</p>
             </div>
           </div>
         </div>
@@ -131,10 +130,10 @@ export default function CapsuleManagerClient() {
       <section className="cm-section">
         <div className="cm-wrap">
           <div className="cm-section-head">
-            <h2 className="cm-h2">Supported AI Platforms</h2>
+            <h2 className="cm-h2">Chat Capture</h2>
           </div>
           <div className="cm-badges">
-            {['Claude', 'ChatGPT', 'Gemini', 'DeepSeek', 'Grok'].map(name => <span className="cm-badge" key={name}>{name}</span>)}
+            {['Claude', 'ChatGPT', 'Gemini', 'DeepSeek'].map(name => <span className="cm-badge" key={name}>{name}</span>)}
           </div>
         </div>
       </section>
@@ -143,8 +142,8 @@ export default function CapsuleManagerClient() {
         <div className="cm-wrap">
           <div className="cm-section-head">
             <div>
-              <h2 className="cm-h2">Set Up Your AI API Key (Optional)</h2>
-              <p className="cm-copy">For smart AI-generated summaries. Without it, raw capsules still work perfectly.</p>
+              <h2 className="cm-h2">Set Up Optional AI Summaries</h2>
+              <p className="cm-copy">Capsule Manager can save the conversation text on its own. To add an AI summary, choose a provider in Settings and enter your key for that service.</p>
             </div>
           </div>
           <ul className="cm-badges" aria-label="Summary providers">
@@ -157,12 +156,12 @@ export default function CapsuleManagerClient() {
       <section className="cm-section">
         <div className="cm-wrap">
           <div className="cm-section-head">
-            <h2 className="cm-h2">Your Data Stays on Your Device</h2>
+            <h2 className="cm-h2">Where Your Chat Text Goes</h2>
           </div>
           <div className="cm-privacy">
-            <div className="cm-privacy-card">🔒 All capsules are encrypted and stored locally on your computer</div>
-            <div className="cm-privacy-card">🚫 No data is sent to our servers — ever</div>
-            <div className="cm-privacy-card">💻 Capsule Manager runs entirely on your machine</div>
+            <div className="cm-privacy-card">🔒 The app saves encrypted capsules on your computer.</div>
+            <div className="cm-privacy-card">💬 If you enable summaries, the app sends the captured chat text to your selected AI provider.</div>
+            <div className="cm-privacy-card">📋 When you paste a capsule into a new chat, that chat service receives what you paste.</div>
           </div>
         </div>
       </section>

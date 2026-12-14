@@ -15,44 +15,7 @@ const TOP_TLDS = TLDS.slice(0, 10);
 const PREFIXES = ['get', 'my', 'go', 'use', 'try', 'best', 'the', 'top', 'pro'];
 const SUFFIXES = ['hq', 'app', 'io', 'hub', 'lab', 'ai', 'pro', 'now', 'plus'];
 const RECORD_TYPES = ['A', 'AAAA', 'MX', 'TXT', 'CNAME', 'NS', 'SOA'];
-const TABS = ['availability', 'whois', 'dns', 'ssl', 'ip', 'status', 'social', 'analyzer'];
-
-const PRICES = {
-  '.com': { godaddy: 849, namecheap: 750, hostinger: 699 },
-  '.in': { godaddy: 499, namecheap: 450, hostinger: 399 },
-  '.io': { godaddy: 4500, namecheap: 4200, hostinger: 3999 },
-  '.co': { godaddy: 2299, namecheap: 2099, hostinger: 1999 },
-  '.net': { godaddy: 1099, namecheap: 999, hostinger: 949 },
-  '.org': { godaddy: 799, namecheap: 699, hostinger: 649 },
-  '.ai': { godaddy: 8999, namecheap: 8500, hostinger: 7999 },
-  '.app': { godaddy: 1399, namecheap: 1199, hostinger: 1099 },
-  '.dev': { godaddy: 1199, namecheap: 999, hostinger: 949 },
-  '.xyz': { godaddy: 199, namecheap: 149, hostinger: 129 },
-  '.online': { godaddy: 249, namecheap: 199, hostinger: 179 },
-  '.store': { godaddy: 299, namecheap: 249, hostinger: 229 },
-  '.tech': { godaddy: 399, namecheap: 349, hostinger: 329 },
-  '.info': { godaddy: 299, namecheap: 249, hostinger: 229 },
-  '.biz': { godaddy: 449, namecheap: 399, hostinger: 379 },
-  '.me': { godaddy: 699, namecheap: 649, hostinger: 599 },
-  '.co.in': { godaddy: 699, namecheap: 599, hostinger: 549 },
-  '.uk': { godaddy: 899, namecheap: 799, hostinger: 749 },
-  '.us': { godaddy: 599, namecheap: 499, hostinger: 469 },
-  '.ca': { godaddy: 899, namecheap: 799, hostinger: 759 },
-  '.au': { godaddy: 1399, namecheap: 1299, hostinger: 1199 },
-  '.de': { godaddy: 799, namecheap: 699, hostinger: 649 },
-  '.fr': { godaddy: 899, namecheap: 799, hostinger: 749 },
-  '.jp': { godaddy: 1199, namecheap: 1099, hostinger: 1049 },
-  '.club': { godaddy: 299, namecheap: 249, hostinger: 219 },
-  '.site': { godaddy: 159, namecheap: 129, hostinger: 119 },
-  '.web': { godaddy: 259, namecheap: 219, hostinger: 199 },
-  '.digital': { godaddy: 399, namecheap: 349, hostinger: 329 },
-  '.agency': { godaddy: 349, namecheap: 299, hostinger: 279 },
-  '.studio': { godaddy: 349, namecheap: 299, hostinger: 279 },
-  '.solutions': { godaddy: 429, namecheap: 379, hostinger: 359 },
-  '.media': { godaddy: 349, namecheap: 299, hostinger: 279 },
-  '.company': { godaddy: 299, namecheap: 249, hostinger: 229 },
-  '.services': { godaddy: 349, namecheap: 299, hostinger: 279 },
-};
+const TABS = ['availability', 'whois', 'dns', 'ssl', 'ip', 'social', 'analyzer'];
 
 const SOCIALS = [
   { id: 'instagram', label: 'Instagram', icon: '📸', url: (v) => `https://www.instagram.com/${v}/` },
@@ -70,15 +33,12 @@ const DEFAULT_LOADING = {
   dns: false,
   ssl: false,
   ip: false,
-  status: false,
   social: false,
   analyzer: false,
   bulk: false,
   suggestions: false,
   watchlist: false,
 };
-
-const formatCurrency = (value) => `₹${new Intl.NumberFormat('en-IN').format(value)}/yr`;
 
 const cleanBase = (value) => value.toLowerCase().trim().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
 
@@ -149,8 +109,6 @@ export default function DomainCheckerPage() {
     }
   });
   const [suggestions, setSuggestions] = useState([]);
-  const [whoisKeyIndex, setWhoisKeyIndex] = useState(0);
-  const [whoisUsage, setWhoisUsage] = useState([0, 0, 0]);
   const [showAllTlds, setShowAllTlds] = useState(false);
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [sortBy, setSortBy] = useState('tld');
@@ -158,12 +116,10 @@ export default function DomainCheckerPage() {
   const [bulkProgress, setBulkProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState('');
   const [exportMessage, setExportMessage] = useState('');
-  const [nameGeneratorInput, setNameGeneratorInput] = useState('');
 
   const visibleTlds = showAllTlds ? TLDS : TOP_TLDS;
   const normalizedDomain = normalizeDomain(domain);
   const domainBase = getBaseKeyword(domain);
-  const deferredBase = useMemo(() => getBaseKeyword(nameGeneratorInput || domain), [domain, nameGeneratorInput]);
 
   const fetchJsonWithFallback = useCallback(async (urls, options) => {
     let lastError = null;
@@ -200,14 +156,14 @@ export default function DomainCheckerPage() {
           domain: currentDomain,
           tld,
           available: true,
-          label: 'Available',
+          label: 'No DNS match',
           registrarUrl: `https://www.namecheap.com/domains/registration/results/?domain=${encodeURIComponent(currentDomain)}`,
         };
       }
       if (data.Status === 2) {
         return { domain: currentDomain, tld, available: null, label: 'Unknown' };
       }
-      return { domain: currentDomain, tld, available: false, label: 'Taken', records: data.Answer || [] };
+      return { domain: currentDomain, tld, available: false, label: 'DNS response', records: data.Answer || [] };
     } catch {
       return { domain: currentDomain, tld, available: null, label: 'Unknown' };
     }
@@ -384,8 +340,8 @@ export default function DomainCheckerPage() {
       }
 
       setResults((prev) => ({ ...prev, ip: data }));
-    } catch (errorInstance) {
-      setResults((prev) => ({ ...prev, ip: { error: `${errorInstance.message}. IP geolocation may be blocked by browser/CORS.` } }));
+    } catch {
+      setResults((prev) => ({ ...prev, ip: { error: 'Could not look up IP information.' } }));
     } finally {
       setLoading((prev) => ({ ...prev, ip: false }));
     }
@@ -427,8 +383,8 @@ export default function DomainCheckerPage() {
           crtUrl: `https://crt.sh/?q=${encodeURIComponent(targetDomain)}`,
         },
       }));
-    } catch (errorInstance) {
-      setResults((prev) => ({ ...prev, ssl: { error: errorInstance.message } }));
+    } catch {
+      setResults((prev) => ({ ...prev, ssl: { error: 'Could not look up certificate log entries.' } }));
     } finally {
       setLoading((prev) => ({ ...prev, ssl: false }));
     }
@@ -448,9 +404,6 @@ export default function DomainCheckerPage() {
     }
     if (activeTab === 'ip' && !results.ip && !loading.ip) {
       fetchIp(normalizedDomain);
-    }
-    if (activeTab === 'status' && !results.status && !loading.status) {
-      fetchStatus(normalizedDomain);
     }
     if (activeTab === 'social' && !results.social && !loading.social) {
       fetchSocial(normalizedDomain);
@@ -473,11 +426,6 @@ export default function DomainCheckerPage() {
       if (sortBy === 'status') {
         const order = { true: 0, null: 1, false: 2 };
         return order[String(a.available)] - order[String(b.available)];
-      }
-      if (sortBy === 'price') {
-        const aPrice = Math.min(...Object.values(PRICES[a.tld] || { default: 999999 }));
-        const bPrice = Math.min(...Object.values(PRICES[b.tld] || { default: 999999 }));
-        return aPrice - bPrice;
       }
       return a.tld.localeCompare(b.tld);
     });
@@ -511,9 +459,9 @@ export default function DomainCheckerPage() {
     );
     const total = lengthScore + brandability + seo + memorability;
     const grade = gradeForScore(total);
-    let note = 'Balanced option with decent recall and branding potential.';
-    if (grade.startsWith('A')) note = 'Great domain! Short, clear, and easy to remember.';
-    if (grade === 'D') note = 'Consider a shorter, cleaner variation for stronger brand recall.';
+    let note = 'Scores use simple rules based on the spelling and extension.';
+    if (grade.startsWith('A')) note = 'This name scores highly under the spelling and extension rules.';
+    if (grade === 'D') note = 'Try a shorter name to see how the score changes.';
     return { lengthScore, brandability, seo, memorability, total, grade, note };
   }, [normalizedDomain]);
 
@@ -523,13 +471,15 @@ export default function DomainCheckerPage() {
       const response = await fetch(`/api/whois?domain=${encodeURIComponent(targetDomain)}`, { cache: 'no-store' });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'WHOIS lookup failed');
+        const error = response.status === 429
+          ? 'The WHOIS lookup limit was reached. Try again tomorrow.'
+          : 'Registration details are unavailable for this domain.';
+        setResults((prev) => ({ ...prev, whois: { error } }));
+        return;
       }
-      setWhoisKeyIndex(data.keyIndex || 0);
-      setWhoisUsage(Array.isArray(data.usage) ? data.usage : [0, 0, 0]);
       setResults((prev) => ({ ...prev, whois: data.whois }));
-    } catch (errorInstance) {
-      setResults((prev) => ({ ...prev, whois: { error: errorInstance.message } }));
+    } catch {
+      setResults((prev) => ({ ...prev, whois: { error: 'Registration details are unavailable for this domain.' } }));
     } finally {
       setLoading((prev) => ({ ...prev, whois: false }));
     }
@@ -547,40 +497,10 @@ export default function DomainCheckerPage() {
         };
       }));
       setResults((prev) => ({ ...prev, dns: records }));
-    } catch (errorInstance) {
-      setResults((prev) => ({ ...prev, dns: { error: errorInstance.message } }));
+    } catch {
+      setResults((prev) => ({ ...prev, dns: { error: 'Could not look up DNS records.' } }));
     } finally {
       setLoading((prev) => ({ ...prev, dns: false }));
-    }
-  }
-
-  async function fetchStatus(targetDomain) {
-    setLoading((prev) => ({ ...prev, status: true }));
-    const started = performance.now();
-    try {
-      const response = await fetch(`https://r.jina.ai/http://https://${targetDomain}`, { cache: 'no-store' });
-      const ms = Math.round(performance.now() - started);
-      setResults((prev) => ({
-        ...prev,
-        status: {
-          online: response.ok,
-          responseTime: ms,
-          httpStatus: response.status,
-          finalUrl: response.url || `https://${targetDomain}`,
-          server: response.headers.get('server') || 'Unknown',
-        },
-      }));
-    } catch (errorInstance) {
-      setResults((prev) => ({
-        ...prev,
-        status: {
-          online: false,
-          responseTime: Math.round(performance.now() - started),
-          error: errorInstance.message,
-        },
-      }));
-    } finally {
-      setLoading((prev) => ({ ...prev, status: false }));
     }
   }
 
@@ -601,8 +521,8 @@ export default function DomainCheckerPage() {
         }
       }));
       setResults((prev) => ({ ...prev, social: rows }));
-    } catch (errorInstance) {
-      setResults((prev) => ({ ...prev, social: { error: errorInstance.message } }));
+    } catch {
+      setResults((prev) => ({ ...prev, social: { error: 'Could not check profile links.' } }));
     } finally {
       setLoading((prev) => ({ ...prev, social: false }));
     }
@@ -659,8 +579,8 @@ export default function DomainCheckerPage() {
   async function copySummary() {
     const summary = [
       `Domain: ${normalizedDomain || 'N/A'}`,
-      `Available: ${availableCount}`,
-      `Taken: ${takenCount}`,
+      `No DNS match: ${availableCount}`,
+      `DNS response: ${takenCount}`,
       `Unknown: ${unknownCount}`,
       results.whois?.registrar ? `Registrar: ${results.whois.registrar}` : null,
       results.ssl?.issuer ? `SSL Issuer: ${results.ssl.issuer}` : null,
@@ -729,8 +649,8 @@ export default function DomainCheckerPage() {
           font-size: 12px;
           margin-bottom: 14px;
         }
-        .dc-hero h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.4rem); line-height: 0.95; letter-spacing: -0.05em; }
-        .dc-hero h1 span { color: var(--dc-cyan); }
+        .dc-hero h2 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.4rem); line-height: 0.95; letter-spacing: -0.05em; }
+        .dc-hero h2 span { color: var(--dc-cyan); }
         .dc-hero p { margin: 12px auto 0; color: var(--dc-muted); max-width: 680px; font-size: 1rem; line-height: 1.7; }
 
         .dc-grid {
@@ -1158,9 +1078,8 @@ export default function DomainCheckerPage() {
       <main className="dc-page">
         <div className="dc-shell">
           <section className="dc-hero">
-            <div className="dc-badge">🌐 Domain Checker • DNS + WHOIS + SSL + Social</div>
-            <h1>Check domain availability <span>instantly</span></h1>
-            <p>Fast multi-TLD lookups, WHOIS details behind a secure proxy, DNS records, SSL coverage, IP intel, status checks, social handle scans, exports, history, and watchlist in one place.</p>
+            <div className="dc-badge">🌐 Domain Lookups</div>
+            <h2>Look up a <span>domain name</span></h2>
           </section>
 
           <div className="dc-grid">
@@ -1187,7 +1106,7 @@ export default function DomainCheckerPage() {
                   <div className="dc-tabs">
                     {TABS.map((tab) => (
                       <button key={tab} className={`dc-tab ${activeTab === tab ? 'active' : ''}`} onClick={() => setActiveTab(tab)}>
-                        {tab === 'availability' ? 'Availability' : tab === 'whois' ? 'WHOIS' : tab === 'dns' ? 'DNS' : tab === 'ssl' ? 'SSL' : tab === 'ip' ? 'IP' : tab === 'status' ? 'Status' : tab === 'social' ? 'Social' : 'Analyzer'}
+                        {tab === 'availability' ? 'Availability' : tab === 'whois' ? 'WHOIS' : tab === 'dns' ? 'DNS' : tab === 'ssl' ? 'SSL' : tab === 'ip' ? 'IP' : tab === 'social' ? 'Social' : 'Analyzer'}
                       </button>
                     ))}
                   </div>
@@ -1240,11 +1159,11 @@ export default function DomainCheckerPage() {
                 <>
                   <div className="dc-stat-grid">
                     <div className="dc-stat-card">
-                      <h3>Available</h3>
+                      <h3>No DNS match</h3>
                       <strong style={{ color: 'var(--dc-green)' }}>{availableCount}</strong>
                     </div>
                     <div className="dc-stat-card">
-                      <h3>Taken</h3>
+                      <h3>DNS response</h3>
                       <strong style={{ color: 'var(--dc-red)' }}>{takenCount}</strong>
                     </div>
                     <div className="dc-stat-card">
@@ -1263,7 +1182,7 @@ export default function DomainCheckerPage() {
                               className={`dc-chip ${availabilityFilter === filter ? 'active' : ''}`}
                               onClick={() => setAvailabilityFilter(filter)}
                             >
-                              {filter === 'all' ? 'All' : filter === 'available' ? 'Available Only' : 'Taken Only'}
+                              {filter === 'all' ? 'All' : filter === 'available' ? 'No DNS Match' : 'DNS Response'}
                             </button>
                           ))}
                         </div>
@@ -1272,10 +1191,9 @@ export default function DomainCheckerPage() {
                           <select className="dc-select" value={sortBy} onChange={(event) => setSortBy(event.target.value)} style={{ minWidth: 160 }}>
                             <option value="tld">Sort by TLD</option>
                             <option value="status">Sort by Status</option>
-                            <option value="price">Sort by Price</option>
-                          </select>
+                            </select>
                           <button className="dc-btn dc-btn-secondary" onClick={() => setShowAllTlds((prev) => !prev)}>
-                            {showAllTlds ? 'Show Top 10' : 'Show All 35'}
+                            {showAllTlds ? 'Show Top 10' : 'Show All Extensions'}
                           </button>
                         </div>
                       </div>
@@ -1285,34 +1203,21 @@ export default function DomainCheckerPage() {
                           {filteredAvailability
                             .filter((item) => showAllTlds || visibleTlds.includes(item.tld))
                             .map((item) => {
-                              const pricing = PRICES[item.tld];
-                              const best = pricing ? Object.entries(pricing).sort((a, b) => a[1] - b[1])[0] : null;
                               return (
                                 <article key={item.domain} className="dc-result-card">
                                   <div className="dc-domain">{item.domain}</div>
                                   <div className={`dc-status ${item.available === true ? 'available' : item.available === false ? 'taken' : 'unknown'}`}>
-                                    {item.available === true ? '✅ Available' : item.available === false ? '❌ Taken' : '⚠️ Unknown'}
+                                    {item.available === true ? 'No DNS match' : item.available === false ? 'DNS response' : 'Unknown'}
                                   </div>
-                                  <div className="dc-note">{item.available === true ? 'Ready for registration' : item.available === false ? 'Active DNS detected' : 'Resolver could not confirm status'}</div>
+                                  <div className="dc-note">{item.available === true ? 'Confirm availability with a registrar' : item.available === false ? 'The name returned a DNS response' : 'The lookup could not confirm DNS status'}</div>
                                   {item.available === true && (
                                     <>
                                       <div className="dc-inline-actions">
-                                        <a className="dc-btn dc-btn-ghost" href={item.registrarUrl} target="_blank" rel="noreferrer">Register →</a>
+                                        <a className="dc-btn dc-btn-ghost" href={item.registrarUrl} target="_blank" rel="noreferrer">Check at registrar →</a>
                                         <button className="dc-btn dc-btn-secondary" onClick={() => addToWatchlist({ domain: item.domain, status: item.label, checkedAt: new Date().toLocaleString() })}>
                                           Save
                                         </button>
                                       </div>
-                                      {pricing && (
-                                        <div className="dc-price-list">
-                                          {Object.entries(pricing).map(([registrar, price]) => (
-                                            <div key={registrar} className="dc-price-row">
-                                              <span style={{ textTransform: 'capitalize' }}>{registrar}</span>
-                                              <strong>{formatCurrency(price)}</strong>
-                                            </div>
-                                          ))}
-                                          {best && <div className="dc-best-price">Best price: {best[0]} at {formatCurrency(best[1])}</div>}
-                                        </div>
-                                      )}
                                     </>
                                   )}
                                 </article>
@@ -1320,7 +1225,7 @@ export default function DomainCheckerPage() {
                             })}
                         </div>
                       ) : (
-                        <div className="dc-empty">Run a search to see TLD availability across the full extension set.</div>
+                        <div className="dc-empty">Run a search to compare DNS responses across extensions.</div>
                       )}
                     </>
                   )}
@@ -1335,7 +1240,6 @@ export default function DomainCheckerPage() {
                         <>
                           <div className="dc-section-title">
                             <h2>📋 WHOIS Information</h2>
-                            <span className="dc-note">Key {whoisKeyIndex + 1} • usage {whoisUsage.join(' / ')}</span>
                           </div>
                           <div className="dc-kv">
                             <div className="dc-kv-item"><span>Registrar</span><strong>{results.whois.registrar || 'Unknown'}</strong></div>
@@ -1343,8 +1247,8 @@ export default function DomainCheckerPage() {
                             <div className="dc-kv-item"><span>Expires</span><strong>{results.whois.expiresDate ? new Date(results.whois.expiresDate).toLocaleDateString() : 'Unknown'}</strong></div>
                             <div className="dc-kv-item"><span>Updated</span><strong>{results.whois.updatedDate ? new Date(results.whois.updatedDate).toLocaleDateString() : 'Unknown'}</strong></div>
                             <div className="dc-kv-item"><span>Domain Age</span><strong>{domainAgeLabel(results.whois.createdDate)}</strong></div>
-                            <div className="dc-kv-item"><span>DNSSEC</span><strong>{results.whois.dnssec || 'Unsigned'}</strong></div>
-                            <div className="dc-kv-item"><span>Status</span><strong>{(results.whois.status || []).join(', ') || 'Active'}</strong></div>
+                            <div className="dc-kv-item"><span>DNSSEC</span><strong>{results.whois.dnssec || 'Unknown'}</strong></div>
+                            <div className="dc-kv-item"><span>Status</span><strong>{(results.whois.status || []).join(', ') || 'Unknown'}</strong></div>
                             <div className="dc-kv-item"><span>Nameservers</span><strong>{(results.whois.nameServers || []).join(', ') || 'Unknown'}</strong></div>
                           </div>
                           {results.whois.expiresDate && (
@@ -1412,20 +1316,20 @@ export default function DomainCheckerPage() {
                       ) : results.ssl ? (
                         <>
                           <div className="dc-section-title">
-                            <h2>🔒 SSL Certificate</h2>
+                            <h2>🔒 Certificate Log Entries</h2>
                             <a className="dc-btn dc-btn-ghost" href={results.ssl.crtUrl} target="_blank" rel="noreferrer">View all certificates →</a>
                           </div>
                           <div className="dc-kv">
-                            <div className="dc-kv-item"><span>Status</span><strong>{results.ssl.valid ? 'Valid ✅' : 'Unknown'}</strong></div>
+                            <div className="dc-kv-item"><span>Status</span><strong>{results.ssl.valid ? 'Certificate entry found' : 'Unknown'}</strong></div>
                             <div className="dc-kv-item"><span>HTTPS</span><strong>{results.ssl.httpsActive ? 'Active ✅' : 'Could not verify'}</strong></div>
                             <div className="dc-kv-item"><span>Issuer</span><strong>{results.ssl.issuer}</strong></div>
                             <div className="dc-kv-item"><span>Expires</span><strong>{results.ssl.expires ? new Date(results.ssl.expires).toLocaleDateString() : 'Unknown'}</strong></div>
                             <div className="dc-kv-item"><span>Days remaining</span><strong>{results.ssl.daysRemaining ?? 'Unknown'}</strong></div>
-                            <div className="dc-kv-item"><span>Domains covered</span><strong>{results.ssl.covered?.length || 0}</strong></div>
+                            <div className="dc-kv-item"><span>Names in the log</span><strong>{results.ssl.covered?.length || 0}</strong></div>
                           </div>
                           {results.ssl.covered?.length ? (
                             <p className="dc-note" style={{ marginTop: 14 }}>
-                              Covered domains: {results.ssl.covered.slice(0, 6).join(', ')}{results.ssl.covered.length > 6 ? '…' : ''}
+                              Names in certificate logs: {results.ssl.covered.slice(0, 6).join(', ')}{results.ssl.covered.length > 6 ? '…' : ''}
                             </p>
                           ) : null}
                         </>
@@ -1458,25 +1362,6 @@ export default function DomainCheckerPage() {
                     </div>
                   )}
 
-                  {activeTab === 'status' && (
-                    <div className="dc-info-card">
-                      {loading.status ? (
-                        <div className="dc-empty">Checking website status...</div>
-                      ) : results.status ? (
-                        <div className="dc-kv">
-                          <div className="dc-kv-item"><span>Status</span><strong style={{ color: results.status.online ? 'var(--dc-green)' : 'var(--dc-red)' }}>{results.status.online ? 'Online ✅' : 'Down ❌'}</strong></div>
-                          <div className="dc-kv-item"><span>Response</span><strong>{results.status.responseTime} ms</strong></div>
-                          <div className="dc-kv-item"><span>HTTP</span><strong>{results.status.httpStatus || 'Unavailable'}</strong></div>
-                          <div className="dc-kv-item"><span>Redirect / Final URL</span><strong>{results.status.finalUrl || 'Unavailable'}</strong></div>
-                          <div className="dc-kv-item"><span>Server</span><strong>{results.status.server || 'Unknown'}</strong></div>
-                          <div className="dc-kv-item"><span>Health</span><strong>{results.status.online ? (results.status.responseTime > 2000 ? 'Slow ⚠️' : 'Healthy ✅') : 'Offline'}</strong></div>
-                        </div>
-                      ) : (
-                        <div className="dc-empty">Website status will appear here.</div>
-                      )}
-                    </div>
-                  )}
-
                   {activeTab === 'social' && (
                     <>
                       {loading.social ? (
@@ -1488,7 +1373,7 @@ export default function DomainCheckerPage() {
                               <div style={{ fontWeight: 700 }}>{platform.icon} {platform.label}</div>
                               <div className="dc-domain">@{platform.handle}</div>
                               <div className={`dc-status ${platform.available === true ? 'available' : platform.available === false ? 'taken' : 'unknown'}`}>
-                                {platform.available === true ? 'Available ✅' : platform.available === false ? 'Taken ❌' : 'Unknown ⚠️'}
+                                {platform.available === true ? 'Page not found' : platform.available === false ? 'Page returned' : 'Could not confirm'}
                               </div>
                               <a className="dc-btn dc-btn-secondary" href={platform.url} target="_blank" rel="noreferrer">Open profile</a>
                             </article>
@@ -1511,7 +1396,7 @@ export default function DomainCheckerPage() {
                           <div className="dc-list">
                             <div className="dc-kv-item"><span>Length</span>{renderBar(analysis.lengthScore)}<strong style={{ marginTop: 8 }}>{analysis.lengthScore}/10</strong></div>
                             <div className="dc-kv-item"><span>Brandability</span>{renderBar(analysis.brandability)}<strong style={{ marginTop: 8 }}>{analysis.brandability}/10</strong></div>
-                            <div className="dc-kv-item"><span>SEO Score</span>{renderBar(analysis.seo)}<strong style={{ marginTop: 8 }}>{analysis.seo}/10</strong></div>
+                            <div className="dc-kv-item"><span>Name Format</span>{renderBar(analysis.seo)}<strong style={{ marginTop: 8 }}>{analysis.seo}/10</strong></div>
                             <div className="dc-kv-item"><span>Memorability</span>{renderBar(analysis.memorability)}<strong style={{ marginTop: 8 }}>{analysis.memorability}/10</strong></div>
                           </div>
                           <p className="dc-note" style={{ marginTop: 16 }}>{analysis.note}</p>
@@ -1552,7 +1437,7 @@ export default function DomainCheckerPage() {
                             {bulkResults.map((row) => (
                               <tr key={row.domain}>
                                 <td className="dc-mono">{row.domain}</td>
-                                <td>{row.available === true ? 'Free ✅' : row.available === false ? 'Taken ❌' : 'Unknown ⚠️'}</td>
+                                <td>{row.available === true ? 'No DNS match' : row.available === false ? 'DNS response' : 'Unknown'}</td>
                                 <td>
                                   {row.available === true ? (
                                     <a className="dc-btn dc-btn-ghost" href={row.registrarUrl} target="_blank" rel="noreferrer">Buy</a>
@@ -1575,69 +1460,27 @@ export default function DomainCheckerPage() {
               <div className="dc-card">
                 <div className="dc-section-title">
                   <h2>✨ Domain Ideas</h2>
-                  <button className="dc-btn dc-btn-ghost" onClick={() => setNameGeneratorInput(domainBase)}>Generate Domain Ideas</button>
                 </div>
-                <label className="dc-label">Keyword</label>
-                <input
-                  className="dc-input"
-                  placeholder="tool"
-                  value={nameGeneratorInput}
-                  onChange={(event) => setNameGeneratorInput(event.target.value)}
-                />
-                <p className="dc-note" style={{ marginTop: 10 }}>Based on <strong>{deferredBase || 'your keyword'}</strong>, only available ideas are highlighted first.</p>
+                {domainBase && (
+                  <p className="dc-note" style={{ marginTop: 10 }}>Name variations for <strong>{domainBase}</strong>. Results with no DNS match appear first.</p>
+                )}
                 <div className="dc-suggestion-grid" style={{ gridTemplateColumns: '1fr', marginTop: 14 }}>
-                  {suggestions.length ? suggestions
+                  {suggestions.length ? [...suggestions]
                     .sort((a, b) => Number(b.available === true) - Number(a.available === true))
                     .map((item) => (
                       <article key={item.domain} className="dc-suggestion-card" style={{ minHeight: 'unset' }}>
                         <div className="dc-domain">{item.domain}</div>
                         <div className={`dc-status ${item.available === true ? 'available' : item.available === false ? 'taken' : 'unknown'}`}>
-                          {item.available === true ? 'Available ✅' : item.available === false ? 'Taken ❌' : 'Checking...'}
+                          {item.available === true ? 'No DNS match' : item.available === false ? 'DNS response' : item.status === 'checking' ? 'Checking DNS…' : 'Unknown'}
                         </div>
                         {item.available === true ? (
-                          <a className="dc-btn dc-btn-ghost" href={`https://www.namecheap.com/domains/registration/results/?domain=${encodeURIComponent(item.domain)}`} target="_blank" rel="noreferrer">Register →</a>
+                          <a className="dc-btn dc-btn-ghost" href={`https://www.namecheap.com/domains/registration/results/?domain=${encodeURIComponent(item.domain)}`} target="_blank" rel="noreferrer">Check at registrar →</a>
                         ) : null}
                       </article>
                     )) : (
-                      <div className="dc-empty">Start typing a domain to generate alternatives, typo variants, prefix/suffix combos, and singular/plural ideas.</div>
+                      <div className="dc-empty">Type a name in the main search field to see variations.</div>
                     )}
                 </div>
-              </div>
-
-              <div className="dc-card">
-                <div className="dc-section-title">
-                  <h2>🛒 Registrar Pricing</h2>
-                  <span className="dc-note">Static monthly reference</span>
-                </div>
-                {results.availability?.find((item) => item.available === true) ? (
-                  <div className="dc-list">
-                    {results.availability.filter((item) => item.available === true).slice(0, 3).map((item) => {
-                      const pricing = PRICES[item.tld];
-                      const best = pricing ? Object.entries(pricing).sort((a, b) => a[1] - b[1])[0] : null;
-                      return (
-                        <div key={item.domain} className="dc-price-card">
-                          <h3>Register {item.domain}</h3>
-                          {pricing ? (
-                            <div className="dc-price-list">
-                              {Object.entries(pricing).map(([registrar, price]) => (
-                                <div key={registrar} className="dc-price-row">
-                                  <span style={{ textTransform: 'capitalize' }}>{registrar}</span>
-                                  <strong>{formatCurrency(price)}</strong>
-                                </div>
-                              ))}
-                              {best && <div className="dc-best-price">Best Price ⭐ {best[0]} at {formatCurrency(best[1])}</div>}
-                              <div className="dc-note">Renewal prices may differ.</div>
-                            </div>
-                          ) : (
-                            <div className="dc-note">Pricing not configured for this TLD yet.</div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="dc-empty">Available domains from your search will surface pricing here.</div>
-                )}
               </div>
 
               <div className="dc-card">
@@ -1653,7 +1496,7 @@ export default function DomainCheckerPage() {
                       <div key={item.domain} className="dc-list-row">
                         <div>
                           <div className="dc-domain">{item.domain}</div>
-                          <div className="dc-note">{item.status || 'Not checked yet'} • {item.checkedAt || 'Pending'}</div>
+                          <div className="dc-note">{item.status === 'Available' ? 'No DNS match' : item.status === 'Taken' ? 'DNS response' : item.status || 'Not checked yet'} • {item.checkedAt || 'Pending'}</div>
                         </div>
                         <div className="dc-inline-actions">
                           <button className="dc-btn dc-btn-secondary" onClick={() => checkWatchlistNow(item.domain)}>Check Now</button>

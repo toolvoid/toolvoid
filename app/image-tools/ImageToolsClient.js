@@ -1217,7 +1217,7 @@ export default function ImageToolkitPage() {
         <div className="it-hero-glow" aria-hidden="true" />
         <div className="it-hero-glow2" aria-hidden="true" />
         <div className="it-hero-content">
-          <div className="it-hero-badge">100% Browser-Based · Zero Upload · Zero Cost</div>
+          <div className="it-hero-badge">Images are edited in your browser</div>
           <h1>
             Image Toolkit
           </h1>
@@ -1230,11 +1230,11 @@ export default function ImageToolkitPage() {
           </div>
           <div className="it-hero-stats">
             <div className="it-hero-stat">
-              <div className="it-hero-stat-num">9+</div>
+              <div className="it-hero-stat-num">9</div>
               <div className="it-hero-stat-label">Edit Tools</div>
             </div>
             <div className="it-hero-stat">
-              <div className="it-hero-stat-num">50+</div>
+              <div className="it-hero-stat-num">{Object.values(PRESETS_DATA).reduce((count, presets) => count + presets.length, 0)}</div>
               <div className="it-hero-stat-label">Size Presets</div>
             </div>
             <div className="it-hero-stat">
@@ -1262,7 +1262,7 @@ export default function ImageToolkitPage() {
             <div className="it-upload-formats">
               {['JPG','PNG','WEBP','GIF','SVG'].map(f => <span key={f} className="it-fmt-pill">{f}</span>)}
             </div>
-            <div className="it-upload-hint">Max 50MB · Ctrl+V to paste · 100% private</div>
+            <div className="it-upload-hint">Max 50 MB · Paste with Ctrl+V</div>
           </div>
           <input type="file" id="it-file-input" accept="image/*" style={{display:'none'}} />
 
@@ -1491,8 +1491,8 @@ export default function ImageToolkitPage() {
                 {/* BG REMOVE */}
                 <div className="it-tool-panel" id="it-panel-bgremove">
                   <div style={{background:'var(--accent-dim)',border:'1px solid rgba(255,217,61,0.2)',borderRadius:'var(--radius-xs)',padding:'0.8rem',marginBottom:12,fontSize:'0.78rem',color:'var(--text-dim)',lineHeight:1.7,fontFamily:'var(--font-mono)'}}>
-                    🤖 AI-powered, runs 100% in browser.<br/>
-                    ⬇ First run downloads ~40MB model — stored locally, instant after!
+                    Background removal runs in your browser.<br/>
+                    The first use downloads background removal files.
                   </div>
                   <span className="it-ctrl-label">Background After Removal</span>
                   <div className="it-chip-row" style={{marginBottom:12}}>
@@ -1658,13 +1658,13 @@ export default function ImageToolkitPage() {
             {[
               {icon:'⤡',title:'Precision Resize',desc:'Enter exact pixel dimensions or use quick percentage shortcuts. Lock aspect ratio to prevent distortion.'},
               {icon:'▼',title:'Smart Compress',desc:'Set a target file size, adjust quality manually, or keep the original image quality.'},
-              {icon:'⇄',title:'Format Convert',desc:'Convert between JPEG, PNG, and WebP. WebP typically delivers 25–35% smaller files than JPEG.'},
+              {icon:'⇄',title:'Format Convert',desc:'Choose JPEG, PNG, or WebP and check the exported file size.'},
               {icon:'✂',title:'Crop Tool',desc:'Freeform crop or snap to standard ratios — 1:1, 16:9, 9:16, 4:3. Set exact pixel coordinates.'},
-              {icon:'↻',title:'Rotate & Flip',desc:'Quick 90/180/270° presets, any custom angle, and horizontal or vertical flip — all non-destructive.'},
+              {icon:'↻',title:'Rotate & Flip',desc:'Rotate using a preset or custom angle, or flip horizontally or vertically.'},
               {icon:'◑',title:'Adjustments',desc:'Tune brightness, contrast, saturation, hue, and blur. Preview changes live, apply all at once.'},
               {icon:'©',title:'Watermark',desc:'Text or logo watermarks at any of 9 positions. Control size, color, and opacity to match your brand.'},
               {icon:'✦',title:'AI Background Remover',desc:'Remove the background on your device. The first use needs an internet connection to download the files.'},
-              {icon:'↩',title:'Undo & Redo',desc:'Full edit history with Ctrl+Z / Ctrl+Y. Step back to any previous state without starting over.'},
+              {icon:'↩',title:'Undo & Redo',desc:'Use Ctrl+Z and Ctrl+Y to undo and redo edits in the current session.'},
             ].map((f,i) => (
               <article className="it-feature-card" key={i}>
                 <div className="it-feature-icon">{f.icon}</div>
@@ -1686,7 +1686,7 @@ export default function ImageToolkitPage() {
             {[
               {num:'01',icon:'📁',title:'Upload',desc:'Drag & drop, click to browse, or paste with Ctrl+V. JPEG, PNG, WebP, GIF, SVG up to 50MB.'},
               {num:'02',icon:'⤡',title:'Choose a Tool',desc:'Pick from 9 tools in the sidebar — Resize, Compress, Crop, BG Remove, and more.'},
-              {num:'03',icon:'◑',title:'Edit & Preview',desc:'Tweak settings and click Apply. The live preview updates instantly. Undo anything with Ctrl+Z.'},
+              {num:'03',icon:'◑',title:'Edit & Preview',desc:'Adjust the settings and select Apply when prompted. You can undo edits with Ctrl+Z.'},
               {num:'04',icon:'⬇',title:'Download',desc:'Hit Download to get your file in JPEG, PNG, or WebP. Everything stays on your device.'},
             ].map((s,i) => (
               <div className="it-hiw-step" key={i}>
@@ -1708,10 +1708,10 @@ export default function ImageToolkitPage() {
           <p className="it-section-sub">From solo creators to dev teams — anyone who needs clean image output, fast.</p>
           <div className="it-cases-grid">
             {[
-              {tag:'it-tag-yellow',label:'Social Media',title:'Content Creators',desc:'Hit exact platform specs every time — Instagram, YouTube, Twitter, LinkedIn — using built-in presets.'},
-              {tag:'it-tag-orange',label:'E-Commerce',title:'Product Photography',desc:'Compress product images without visible loss. Remove backgrounds for clean white-bg shots instantly.'},
+              {tag:'it-tag-yellow',label:'Social Media',title:'Content Creators',desc:'Use a size preset as a starting point when preparing an image for a post or thumbnail.'},
+              {tag:'it-tag-orange',label:'E-Commerce',title:'Product Photography',desc:'Adjust the compression or remove the background on a product photo.'},
               {tag:'it-tag-green', label:'Design',title:'UI/UX Designers',desc:'Crop screenshots to spec, resize mockups, and watermark assets before sharing with stakeholders.'},
-              {tag:'it-tag-yellow',label:'ID & Docs',title:'Passport & Visa Photos',desc:'Use ID presets (413×531 for Passport) to get correctly sized photos for official documents in seconds.'},
+              {tag:'it-tag-yellow',label:'ID & Docs',title:'Passport & Visa Photos',desc:'Use a size preset as a starting point and confirm the dimensions your application asks for.'},
               {tag:'it-tag-orange',label:'Developer',title:'Web Performance',desc:'Convert PNG to WebP, dial in compression quality, and measure exact output file size before deploying.'},
               {tag:'it-tag-green', label:'Education',title:'Students & Teachers',desc:'Prepare images for presentations and reports — no software installation or account needed, ever.'},
             ].map((c,i) => (

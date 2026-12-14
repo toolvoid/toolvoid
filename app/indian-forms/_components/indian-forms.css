@@ -23,7 +23,7 @@
 .indian-forms-page .hero-cta { background: white; color: #173884; margin-top: 10px; }
 .indian-forms-page .page-content { color: #172033; margin-top: -42px; padding-bottom: 56px; }
 .indian-forms-page .tool-card { background: white; border: 1px solid #dfe6f3; border-radius: 22px; box-shadow: 0 24px 60px #23345a24; overflow: visible; padding: clamp(22px, 4vw, 42px); position: relative; }
-.indian-forms-page .tool-heading h1 { color: #172033; font-size: clamp(1.9rem, 3vw, 2.7rem); letter-spacing: -.055em; margin: 6px 0; }
+.indian-forms-page .tool-heading h2 { color: #172033; font-size: clamp(1.9rem, 3vw, 2.7rem); letter-spacing: -.055em; margin: 6px 0; }
 .indian-forms-page .tool-heading p { color: #56627a; line-height: 1.6; max-width: 680px; }
 .indian-forms-page .trust-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
 .indian-forms-page .trust-row span { background: #f2f6ff; border: 1px solid #dce7ff; border-radius: 999px; color: #54637c; font-size: .77rem; padding: 7px 10px; }

@@ -622,13 +622,13 @@ export default function PassportPhoto() {
           </div>
 
           <div className="hero">
-            <div className="htag"><span className="hdot" /> Instant Passport Studio</div>
+            <div className="htag"><span className="hdot" /> Passport Photo Editor</div>
             <div className="htitle">Passport <em>Photo</em><br/>Made Easy</div>
             <p className="hsub">Remove BG · Fix lighting · Sharpen · Crop<br/><b>India/US/UK/EU</b> · Custom print sheets · Free</p>
             <div className="hero-row">
               <div className="hero-chip">Private Workflow</div>
               <div className="hero-chip">Print Ready Sheets</div>
-              <div className="hero-chip">Official Sizes</div>
+              <div className="hero-chip">Document Size Presets</div>
             </div>
           </div>
 
@@ -650,7 +650,7 @@ export default function PassportPhoto() {
                     onClick={()=>fileRef.current?.click()}>
                     <span className="drop-ico">🤳</span>
                     <div className="drop-t">Drop photo here</div>
-                    <div className="drop-s">Front-facing photo<br/><span className="drop-acc">100% private</span></div>
+                    <div className="drop-s">Front-facing photo<br/><span className="drop-acc">Processed on this device</span></div>
                     <div className="or"><span>OR</span></div>
                     <button className="browse">Browse</button>
                   </div>
@@ -687,7 +687,7 @@ export default function PassportPhoto() {
                     <button className="restore-btn" onClick={()=>{setBgRemoved(false);setBgRemovedImg(null);}}>↩ Restore Original</button>
                   )}
                   <div className="tool-hint">
-                    {bgRemoved?'✅ BG removed! Select a color below.':'First run ~40MB download. Then instant & offline.'}
+                    {bgRemoved?'✅ BG removed! Select a color below.':'The first use downloads background removal files.'}
                   </div>
                 </div>
               )}

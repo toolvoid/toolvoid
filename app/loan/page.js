@@ -17,9 +17,9 @@ export default function Page() {
   return (
     <>
       <div style={{maxWidth: 1100, margin: '0 auto', padding: '2rem 1.5rem 0'}}>
-        <h1 style={{fontSize: '2rem', fontWeight: 800, marginBottom: '0.75rem'}}>Personal Loan Eligibility Calculator India</h1>
+        <h1 style={{fontSize: '2rem', fontWeight: 800, marginBottom: '0.75rem'}}>Personal Loan Eligibility Calculator</h1>
         <p style={{color: '#6b6b85', lineHeight: 1.7, fontSize: '1rem'}}>
-          Check your personal loan eligibility instantly with our free personal loan eligibility calculator designed for Indian borrowers. Before applying for a personal loan, it is crucial to understand how much you can borrow based on your income, age, existing obligations, and credit profile. Our calculator uses standard lending criteria used by Indian banks and NBFCs to estimate your maximum loan amount, monthly EMI, and total interest payable. Enter your monthly income, current age, retirement age, existing monthly obligations, and desired loan tenure to see your eligible loan amount and the EMI it translates to. Adjust any variable to see how increasing your income, reducing existing debt, or choosing a longer tenure affects your borrowing power. The calculator also shows the debt-to-income ratio, which lenders use to assess repayment capacity. Make informed decisions before approaching a bank, compare different loan scenarios, and apply with confidence. The calculator runs in your browser. If you choose Save Result, your scenario stays in this browser.
+          Enter your income, existing payments, and loan assumptions to estimate what you could borrow and what the monthly payment might be. Saved scenarios stay in this browser.
         </p>
       </div>
       <LoanClient />
@@ -30,12 +30,12 @@ export default function Page() {
           {
             "@type": "Question",
             "name": "Is this loan eligibility calculator free?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free with no limits. Check as many loan scenarios as you need without signing up." }
+            "acceptedAnswer": { "@type": "Answer", "text": "You can compare loan scenarios without signing in." }
           },
           {
             "@type": "Question",
             "name": "How is loan eligibility calculated?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Eligibility is calculated based on your monthly income, age, retirement age, existing monthly obligations, and desired loan tenure, using standard lending criteria used by Indian banks and NBFCs." }
+            "acceptedAnswer": { "@type": "Answer", "text": "The tool estimates borrowing capacity using your inputs and its own repayment assumptions. A lender makes the approval decision." }
           },
           {
             "@type": "Question",

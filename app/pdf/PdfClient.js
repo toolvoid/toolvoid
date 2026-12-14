@@ -2095,15 +2095,15 @@ ${slides.map(s=>`<Relationship Id="rId${s.num}" Type="http://schemas.openxmlform
         <div className="p-hero-orb" aria-hidden="true" />
         <div className="p-hero-orb2" aria-hidden="true" />
         <div className="p-hero-c">
-          <div className="p-badge"><span className="p-badge-dot" />19 Tools · Browser-Only · Zero Upload · Free tools. AI features have daily limits.</div>
+          <div className="p-badge"><span className="p-badge-dot" />PDF tools that process files in your browser</div>
           <h1>PDF to Image Converter Online</h1>
-          <p className="p-hero-sub">Convert to Word, Excel, PowerPoint, images. Merge, split, remove pages, watermark — all processed locally in your browser. Files never leave your device.</p>
+          <p className="p-hero-sub">Convert PDF pages to images, or use the suite to merge, split, or edit a PDF.</p>
           <div className="p-hero-acts">
             <a href="#p-app" className="p-btn-pri"><span>Open PDF Suite</span><span>→</span></a>
             <a href="#p-all-tools" className="p-btn-ghost"><span>See All 19 Tools</span></a>
           </div>
           <div className="p-hero-stats">
-            {[['19','PDF Tools'],['0','Files Uploaded'],['100%','Client-Side'],['Free','No Limits']].map(([n,l])=>(
+            {[['19','PDF Tools'],['Local','File Processing'],['Free','No Sign-In']].map(([n,l])=>(
               <div key={l} className="p-hstat"><div className="p-hstat-n">{n}</div><div className="p-hstat-l">{l}</div></div>
             ))}
           </div>

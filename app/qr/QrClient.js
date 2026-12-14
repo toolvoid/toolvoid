@@ -8,7 +8,7 @@ const FAQS = [
   { q: "Which barcode formats are supported?", a: "The generator supports Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14, Pharmacode, and MSI Plessey." },
   { q: "Can I update the link after printing the QR code?", a: "A printed code keeps the original link. Keep that address active or set up a redirect if the destination changes." },
   { q: "How can I make sure a printed QR code scans?", a: "Use a dark code on a light background, leave a clear border, and scan a proof at the size and distance where people will use it." },
-  { q: "Should I export PNG or SVG?", a: "Use PNG for screens or documents at a fixed size. Use SVG when you need to enlarge the code for print." },
+  { q: "Should I export PNG or SVG?", a: "Barcode SVG downloads are vector files. QR and decorative pattern SVGs contain a bitmap. Scan the finished code at its intended print size." },
 ];
 
 const CSS = `
@@ -289,7 +289,7 @@ export default function RQCodeGenerator() {
       });
 
       function updateUIForType() {
-        const labels = { qr: 'QR Code', barcode: 'Barcode', fingerprint: 'Fingerprint', custom: 'Data Matrix' };
+        const labels = { qr: 'QR Code', barcode: 'Barcode', fingerprint: 'Fingerprint', custom: 'Grid Pattern' };
         metaType.textContent = labels[state.type];
         previewBadge.textContent = labels[state.type].toUpperCase();
         barcodeFormatGroup.style.display = state.type === 'barcode' ? '' : 'none';
@@ -436,7 +436,7 @@ export default function RQCodeGenerator() {
 
       // ─── Barcode ─────────────────────────────────
       function renderBarcode(text) {
-        if (!window.JsBarcode) { showError('Barcode library not loaded yet'); return; }
+        if (!window.JsBarcode) { showError('The barcode tool is still loading.'); return; }
         const fg = state.fgColor === 'transparent' ? '#000000' : state.fgColor;
         const bg = state.bgColor === 'transparent' ? '#ffffff' : state.bgColor;
         try {
@@ -514,7 +514,7 @@ export default function RQCodeGenerator() {
         showElement(canvas);
       }
 
-      // ─── Data Matrix ─────────────────────────────
+      // ─── Grid Pattern ─────────────────────────────
       function renderCustomMatrix(text) {
         const canvas = previewCustom;
         canvas.width = state.size; canvas.height = state.size;
@@ -724,7 +724,7 @@ export default function RQCodeGenerator() {
             QR Code and Barcode Generator
           </h1>
           <p className="qr-hero-sub">
-            QR codes, barcodes, fingerprint patterns &amp; encoded data — all with a live preview that updates as you type. No refresh. No waiting.
+            Generate QR codes and barcodes, or draw decorative fingerprint and grid patterns from text.
           </p>
           <div className="qr-hero-actions">
             <a href="#qr-generator" className="qr-btn-primary">
@@ -779,7 +779,7 @@ export default function RQCodeGenerator() {
                     <span className="type-icon" aria-hidden="true">◎</span>Fingerprint
                   </button>
                   <button className="qr-type-btn" data-type="custom" aria-pressed="false">
-                    <span className="type-icon" aria-hidden="true">⠿</span>Data Matrix
+                    <span className="type-icon" aria-hidden="true">⠿</span>Grid Pattern
                   </button>
                 </div>
               </div>
@@ -924,11 +924,11 @@ export default function RQCodeGenerator() {
           <div className="qr-features-grid">
             {[
               { icon: '⚡', title: 'Zero-Lag Preview', desc: 'Debounced rendering engine updates your preview as you type — no button clicks, no waiting.' },
-              { icon: '▦', title: '4 Code Formats', desc: 'QR codes, multiple barcode standards, fingerprint patterns, and custom data matrices — all in one place.' },
+              { icon: '▦', title: 'Codes and Patterns', desc: 'QR codes and barcodes are scannable. Fingerprint and grid patterns are decorative.' },
               { icon: '🎨', title: 'Custom Styling', desc: 'Choose foreground & background colors, adjust size from 128–512px, and pick preset color palettes.' },
-              { icon: '⬇', title: 'PNG & SVG Export', desc: 'Download in both raster and vector formats. SVG scales infinitely — perfect for print and branding.' },
+              { icon: '⬇', title: 'PNG & SVG Export', desc: 'Download PNG or SVG. Barcode SVGs use vector shapes. QR and pattern SVGs embed a bitmap.' },
               { icon: '📋', title: 'One-Click Copy', desc: 'Copy your raw input data to clipboard instantly. Paste it anywhere without retyping.' },
-              { icon: '🔒', title: 'Fully Client-Side', desc: 'Everything runs in your browser. No data is ever sent to any server. 100% private and offline-capable.' },
+              { icon: '🔒', title: 'Browser Processing', desc: 'Your browser creates the code using the data you enter.' },
             ].map((f, i) => (
               <article className="qr-feature-card" key={i}>
                 <div className="qr-feature-icon">{f.icon}</div>
@@ -945,10 +945,10 @@ export default function RQCodeGenerator() {
         <div className="qr-section-inner">
           <div className="qr-section-label">◎ Process</div>
           <h2 className="qr-section-title">How It Works</h2>
-          <p className="qr-section-sub">Three simple steps from data to downloadable code.</p>
+          <p className="qr-section-sub">Choose a code type, then preview the result before downloading.</p>
           <div className="qr-hiw-steps">
             {[
-              { num: '01', icon: '🔠', title: 'Choose Your Type', desc: 'Select QR, Barcode, Fingerprint, or Data Matrix from the type selector.' },
+              { num: '01', icon: '🔠', title: 'Choose Your Type', desc: 'Select QR, Barcode, Fingerprint, or Grid Pattern from the type selector.' },
               { num: '02', icon: '⌨', title: 'Enter Your Data', desc: 'Start typing — URLs, numbers, text, anything. The preview renders in real time.' },
               { num: '03', icon: '🎨', title: 'Customize Style', desc: 'Adjust colors, size, error correction, and barcode format to match your brand.' },
               { num: '04', icon: '⬇', title: 'Export & Use', desc: 'Download as PNG or SVG — ready for print, web, apps, and signage instantly.' },
@@ -969,14 +969,14 @@ export default function RQCodeGenerator() {
         <div className="qr-section-inner">
           <div className="qr-section-label">◻ Applications</div>
           <h2 className="qr-section-title">Who Uses QR</h2>
-          <p className="qr-section-sub">Trusted across industries for fast, reliable code generation.</p>
+          <p className="qr-section-sub">Examples of what you can encode or share.</p>
           <div className="qr-cases-grid">
             {[
               { tag: 'rq-tag-green', label: 'Retail', title: 'Product Labeling', desc: 'Generate EAN-13, UPC, and Code 128 barcodes for physical products and inventory management.' },
               { tag: 'rq-tag-purple', label: 'Marketing', title: 'QR Campaigns', desc: 'Create branded QR codes for print ads, packaging, and outdoor signage that link to your campaigns.' },
-              { tag: 'rq-tag-blue', label: 'Events', title: 'Ticket & Access Codes', desc: 'Generate unique codes for event tickets, venue access, and digital boarding passes.' },
+              { tag: 'rq-tag-blue', label: 'Events', title: 'Ticket & Access Codes', desc: 'Make QR codes for event details or check-in links.' },
               { tag: 'rq-tag-green', label: 'Developers', title: 'Quick Prototyping', desc: 'Instantly create test codes for scanner integration, app development, and API testing.' },
-              { tag: 'rq-tag-purple', label: 'Design', title: 'Branded Codes', desc: 'Style QR codes and barcodes with brand colors and export as vector SVG for perfect scaling.' },
+              { tag: 'rq-tag-purple', label: 'Design', title: 'Branded Codes', desc: 'Choose brand colors and check that the code still scans.' },
               { tag: 'rq-tag-blue', label: 'Logistics', title: 'Shipping & Tracking', desc: 'Generate ITF-14 and Code 128 barcodes for shipping labels, warehousing, and supply chain.' },
             ].map((c, i) => (
               <article className="qr-case-card" key={i}>

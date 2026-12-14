@@ -390,7 +390,7 @@ const CSS = `
 const PLATFORMS = ['Instagram', 'Twitter/X', 'LinkedIn', 'YouTube', 'TikTok'];
 const CATEGORIES = ['General','Business','Fashion','Food & Recipes','Travel','Technology','Fitness & Health','Education','Photography','Entertainment'];
 const COUNTS = [15, 20, 30];
-const LOADING_MSGS = ['Analyzing your topic…','Finding trending hashtags…','Checking platform trends…','Almost ready…'];
+const LOADING_MSGS = ['Sending your topic…', 'Waiting for hashtag suggestions…'];
 const HISTORY_KEY = 'ht_history_v1';
 const TRIES_KEY = 'ht_tries_v1';
 
@@ -580,26 +580,25 @@ export default function HashtagPage({ maintenanceMode = false }) {
         if (res.status === 401 || data.requiresAuth) {
           state.authenticated = false;
           await refreshQuota();
-          throw new Error(data.error || 'Connect your account to use this tool');
+          showError('Sign in with Google to generate hashtags.');
+          return;
         }
-        if (res.status === 429 || data.error === 'rate_limit') {
-          // Update quota from server response
-          if (data.quota) {
+        if (res.status === 429) {
+          if (data.quota?.remaining === 0) {
             state.quota = data.quota;
+            state.resetTime = data.reset || state.resetTime;
+            updateTries();
+            showModalDialog();
           } else {
-            // Force remaining to 0 if server says rate limited
-            state.quota = { ...state.quota, remaining: 0 };
+            showError('Too many requests. Wait a moment and try again.');
           }
-          state.resetTime = data.reset || state.resetTime;
-          updateTries();
-          showModalDialog();
           return;
         }
         if (res.status === 503) {
           alert('Server is busy right now. Please try again in a moment.');
           return;
         }
-        if (!res.ok) throw new Error(data.error || 'Something went wrong');
+        if (!res.ok) throw new Error();
     
         state.results = data.hashtags;
     
@@ -623,8 +622,8 @@ export default function HashtagPage({ maintenanceMode = false }) {
         renderHistory();
         renderResults();
     
-      } catch (err) {
-        showError(err.message || 'Connection failed, please retry');
+      } catch {
+        showError('Could not generate hashtags. Please try again.');
         showPlaceholder();
       } finally {
         stopMsgCycle();
@@ -699,11 +698,11 @@ export default function HashtagPage({ maintenanceMode = false }) {
         </div>
         <div class="ht-results-stack">
           <div class="ht-group-card">
-            <div class="ht-group-label"><span style="color:#fda4c8">🔥 High Volume</span><span class="ht-group-count">${(r.high_volume||[]).length}</span></div>
+            <div class="ht-group-label"><span style="color:#fda4c8">🔥 Broad Suggestions</span><span class="ht-group-count">${(r.high_volume||[]).length}</span></div>
             <div class="ht-tags-wrap">${hiTags}</div>
           </div>
           <div class="ht-group-card">
-            <div class="ht-group-label"><span style="color:#93c5fd">📊 Medium Volume</span><span class="ht-group-count">${(r.medium||[]).length}</span></div>
+            <div class="ht-group-label"><span style="color:#93c5fd">📊 More Specific Suggestions</span><span class="ht-group-count">${(r.medium||[]).length}</span></div>
             <div class="ht-tags-wrap">${medTags}</div>
           </div>
           <div class="ht-group-card">
@@ -856,8 +855,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
           <div className="ht-badge">Hashtag suggestions by platform</div>
           <h1>AI Hashtag Generator for Social Media</h1>
           <p className="ht-hero-sub">
-            Platform-optimized hashtags for Instagram, TikTok, LinkedIn & more —
-            sorted by volume, ready to copy in one click.
+            Choose a platform and topic to get AI-generated hashtag ideas. The groups reflect AI suggestions, without live usage counts.
           </p>
           <div className="ht-hero-actions">
             <a href="#ht-generator" className="ht-btn-primary">
@@ -870,15 +868,15 @@ export default function HashtagPage({ maintenanceMode = false }) {
           <div className="ht-hero-stats">
             <div className="ht-stat">
               <div className="ht-stat-num" style={{ background:'linear-gradient(135deg,#FF6B6B,#FF8E8E)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>30</div>
-              <div className="ht-stat-label">Hashtags / Run</div>
+              <div className="ht-stat-label">Suggested Hashtags per Run</div>
             </div>
             <div className="ht-stat">
               <div className="ht-stat-num" style={{ background:'linear-gradient(135deg,#FF6B6B,#FF8E8E)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>5</div>
               <div className="ht-stat-label">Platforms</div>
             </div>
             <div className="ht-stat">
-              <div className="ht-stat-num" style={{ background:'linear-gradient(135deg,#FF6B6B,#FF8E8E)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>Free</div>
-              <div className="ht-stat-label">Free / Day</div>
+              <div className="ht-stat-num" style={{ background:'linear-gradient(135deg,#FF6B6B,#FF8E8E)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>10</div>
+              <div className="ht-stat-label">Free Runs per Day</div>
             </div>
           </div>
         </div>
@@ -1085,7 +1083,7 @@ export default function HashtagPage({ maintenanceMode = false }) {
               { q: 'How many characters can I enter?', a: 'Your topic can be up to 200 characters long.' },
               { q: 'Which result counts can I choose?', a: 'You can choose 15, 20 or 30 hashtags.' },
               { q: 'Where does my topic go?', a: 'Your topic, platform, category and number of hashtags are sent to Google Gemini to create the hashtags. See the Privacy Policy for details.' },
-              { q: 'How many times can I generate hashtags each day?', a: 'You can generate hashtags 10 times a day. The limit resets at midnight UTC (5:30 AM IST).' },
+              { q: 'How many times can I generate hashtags each day?', a: 'Sign in with Google for up to 10 free generations a day. The limit resets at midnight UTC (5:30 AM IST).' },
             ].map((f, i) => (
               <div className="ht-faq-item" key={i}>
                 <div className="ht-faq-q" role="button" tabIndex={0} aria-expanded="false">
@@ -1103,13 +1101,12 @@ export default function HashtagPage({ maintenanceMode = false }) {
       <section className="ht-section" id="ht-features">
         <div className="ht-section-inner">
           <div className="ht-label">✦ Why Choose Us</div>
-          <h2 className="ht-title">Built for Creators & Marketers</h2>
-          <p className="ht-sub">Everything you need to maximize reach — no fluff, no filler.</p>
+          <h2 className="ht-title">Hashtag Generator Controls</h2>
           <div className="ht-features-grid">
             {[
               { icon: '🤖', title: 'Suggestions by platform', desc: 'Choose a platform to get hashtag ideas suited to your topic and audience.' },
-              { icon: '📊', title: '3-Tier Volume Mix', desc: 'Get 10 high-volume, 10 medium, and 10 niche hashtags — the perfect blend for maximum algorithmic reach.' },
-              { icon: '📱', title: '5 Platform Modes', desc: 'Hashtags are tuned for Instagram, TikTok, Twitter/X, LinkedIn, and YouTube — each has a different optimal strategy.' },
+              { icon: '📊', title: 'Suggestion Groups', desc: 'Review broad, more specific, and niche ideas for your topic. The groups come from the AI model.' },
+              { icon: '📱', title: '5 Platform Modes', desc: 'Choose Instagram, TikTok, X, LinkedIn, or YouTube when requesting suggestions.' },
               { icon: '⚡', title: 'Copy Hashtags', desc: 'Select an individual hashtag to copy it, or use Copy All for the generated set.' },
               { icon: '🔒', title: 'What is shared', desc: 'The generation request sends the topic, platform, category, and count to Google Gemini.' },
               { icon: '🔢', title: 'Instagram Char Limit', desc: 'Real-time character count with warning when you exceed Instagram\'s 2200 character caption limit.' },
@@ -1134,8 +1131,8 @@ export default function HashtagPage({ maintenanceMode = false }) {
             {[
               { n: '01', icon: '✍️', title: 'Describe Your Post', desc: 'Enter your topic, product, or content description in up to 200 characters.' },
               { n: '02', icon: '📱', title: 'Choose Platform and Category', desc: 'Select a platform in Platform and a category in Category.' },
-              { n: '03', icon: '🤖', title: 'Choose a Result Count', desc: 'Select 15, 20, or 30, then press Generate Hashtags. The server sends the topic, platform, category, and count to Google Gemini.' },
-              { n: '04', icon: '📋', title: 'Review the Groups', desc: 'Check the high-volume, medium, and niche suggestions before copying.' },
+              { n: '03', icon: '🤖', title: 'Choose a Result Count', desc: 'Choose 15, 20, or 30 suggestions, then select Generate Hashtags.' },
+              { n: '04', icon: '📋', title: 'Review the Groups', desc: 'Review the broad, more specific, and niche suggestions before copying.' },
             ].map((s, i) => (
               <div className="ht-step" key={i}>
                 <div className="ht-step-num">{s.n}</div>
@@ -1152,16 +1149,15 @@ export default function HashtagPage({ maintenanceMode = false }) {
       <section className="ht-section" id="ht-cases">
         <div className="ht-section-inner">
           <div className="ht-label">◻ Applications</div>
-          <h2 className="ht-title">Who Uses This Tool</h2>
-          <p className="ht-sub">Built for everyone who posts content and wants more reach.</p>
+          <h2 className="ht-title">Ideas for Different Posts</h2>
           <div className="ht-cases-grid">
             {[
-              { tag: 'ht-tag-v', label: 'Creators', title: 'Instagram Reels & Posts', desc: 'Get the right mix of trending and niche hashtags to push your Reels into the explore page algorithm.' },
-              { tag: 'ht-tag-p', label: 'Brands', title: 'Product Launches', desc: 'Generate hashtags for product drops, campaigns, and brand awareness posts across multiple platforms at once.' },
-              { tag: 'ht-tag-b', label: 'Marketers', title: 'LinkedIn Content', desc: 'LinkedIn hashtags work differently — our tool generates professional, industry-specific tags that reach decision-makers.' },
-              { tag: 'ht-tag-v', label: 'YouTubers', title: 'Video Descriptions', desc: 'YouTube hashtags appear above your title and in search. Get the right ones to surface your videos.' },
-              { tag: 'ht-tag-p', label: 'Agencies', title: 'Client Content', desc: 'Manage hashtag strategies for multiple client niches and industries quickly without manual research.' },
-              { tag: 'ht-tag-b', label: 'Coaches', title: 'Educational Content', desc: 'Reach your target audience on TikTok and Instagram with hashtags tuned for educational and motivational content.' },
+              { tag: 'ht-tag-v', label: 'Creators', title: 'Instagram Reels & Posts', desc: 'Look for tags that describe the subject of your Reel or photo.' },
+              { tag: 'ht-tag-p', label: 'Brands', title: 'Product Launches', desc: 'Describe the product and choose a platform for your campaign post.' },
+              { tag: 'ht-tag-b', label: 'Marketers', title: 'LinkedIn Content', desc: 'Choose LinkedIn and describe the industry or topic of your post.' },
+              { tag: 'ht-tag-v', label: 'YouTubers', title: 'Video Descriptions', desc: 'Look for tags related to the video topic before adding them to its description.' },
+              { tag: 'ht-tag-p', label: 'Agencies', title: 'Client Content', desc: 'Generate ideas for one client topic at a time and review each set.' },
+              { tag: 'ht-tag-b', label: 'Coaches', title: 'Educational Content', desc: 'Describe the lesson or subject to get ideas for an educational post.' },
             ].map((c, i) => (
               <article className="ht-case-card" key={i}>
                 <div className={`ht-case-tag ${c.tag}`}>{c.label}</div>

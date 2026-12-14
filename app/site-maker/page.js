@@ -3,32 +3,32 @@ import StartBuilderLink from '../../components/site-maker/StartBuilderLink';
 
 export const metadata = {
   title: 'No-Code Drag-and-Drop Website Builder Online | ToolVoid',
-  description: 'Build and publish responsive websites with a no-code drag-and-drop editor. Customize sections, text, colors, layouts, and media directly in your browser.',
+  description: 'Arrange sections, edit content, and preview pages with a visual editor. Download the site as a ZIP to host yourself.',
   alternates: { canonical: 'https://toolvoid.com/site-maker' },
 };
 
 const steps = [
   ['01', 'Choose a starting section', 'Begin with a hero, services, gallery, pricing, FAQ, partner, contact, support, or footer block.'],
-  ['02', 'Make it yours', 'Edit the copy, upload media, move elements into place, and shape the visual style around your brand.'],
+  ['02', 'Make it yours', 'Edit text, choose media from your device, and move elements into place.'],
   ['03', 'Check every screen', 'Switch between desktop, tablet, and mobile views while you refine the page.'],
   ['04', 'Preview the result', 'Open a clean preview of your page whenever you want to review the experience.'],
 ];
 
 const features = [
   ['Drag and arrange sections', 'Reorder complete sections and build a page in the same sequence visitors will read it.'],
-  ['Position every element', 'Move and resize text, buttons, media, shapes, dividers, forms, icons, and social links on the canvas.'],
+  ['Position every element', 'Move and resize text, buttons, media, shapes, dividers, icons, and social links on the canvas.'],
   ['Fine-tune the visual system', 'Adjust fonts, colours, borders, corner radius, opacity, shadows, gradients, and background motion.'],
-  ['Bring your own media', 'Upload images and videos or work with a URL when your layout needs a visual focal point.'],
+  ['Bring your own media', 'Choose images and videos from your device or use a supported link.'],
   ['Responsive editing', 'Use desktop, tablet, and mobile canvases to refine element placement for different screen sizes.'],
-  ['Downloadable site export', 'Export your current page as a ZIP with HTML, CSS, and uploaded media assets, ready to host yourself.'],
+  ['Downloadable site export', 'Download a ZIP with page files, styles, and media added to elements from your device.'],
 ];
 
 const faqs = [
   ['Do I need to know how to code?', 'No. Site Maker is designed around visual controls: add a section, select an element, then edit its content, position, size, and style from the canvas and inspector.'],
   ['Is Site Maker free?', 'Yes. You can open the editor and create a site with the available visual building tools at no cost.'],
-  ['Can I use my own images?', 'Yes. Image and video elements support uploads, and image elements can also use a URL.'],
-  ['Can I download my site?', 'Yes. Use Export ZIP in the builder to download your current site as HTML, CSS, and uploaded media files.'],
-  ['Can I edit it later?', 'Yes. The editor is built for iteration: you can return to adjust sections, content, element placement, and styling whenever you need.'],
+  ['Can I use my own images?', 'Yes. Choose images and videos from your device or enter a supported link.'],
+  ['Can I download my site?', 'Use Export ZIP to download your pages and styles along with media added to elements from your device.'],
+  ['Can I edit it later?', 'Use Save project to keep a copy you can reopen with Load project.'],
 ];
 
 export default function SiteMakerLandingPage() {
@@ -37,7 +37,7 @@ export default function SiteMakerLandingPage() {
     <style>{styles}</style>
     <section className="sm-hero">
       <div className="sm-shell sm-hero-grid">
-        <div><span className="sm-kicker">ToolVoid Site Maker</span><h1>Build a website in minutes. <em>No code needed.</em></h1><p>Create a polished, responsive site visually—then make every section, line of copy, and small design detail feel like yours.</p><div className="sm-actions"><StartBuilderLink className="sm-primary">Make Your Site <span>→</span></StartBuilderLink><a href="#how-it-works" className="sm-secondary">See how it works</a></div><div className="sm-note">Free to start · Built for desktop, tablet & mobile</div></div>
+        <div><span className="sm-kicker">ToolVoid Site Maker</span><h1>Build a website. <em>No code needed.</em></h1><p>Create a polished, responsive site visually—then make every section, line of copy, and small design detail feel like yours.</p><div className="sm-actions"><StartBuilderLink className="sm-primary">Make Your Site <span>→</span></StartBuilderLink><a href="#how-it-works" className="sm-secondary">See how it works</a></div><div className="sm-note">Free to start · Built for desktop, tablet & mobile</div></div>
         <div className="sm-editor-preview" aria-hidden="true"><div className="sm-preview-bar"><i/><i/><i/><b>Untitled site</b></div><div className="sm-preview-canvas"><div className="sm-preview-nav"><strong>your brand</strong><span>Work &nbsp; About &nbsp; Contact</span></div><div className="sm-preview-copy"><small>MAKE IT YOURS</small><b>A page that feels<br/>like your brand.</b><span>Arrange every element and build a clear story for the people you want to reach.</span><i>Get started →</i></div><div className="sm-preview-card"/><div className="sm-preview-tools">↗ &nbsp; ◫ &nbsp; ✦</div></div></div>
       </div>
     </section>

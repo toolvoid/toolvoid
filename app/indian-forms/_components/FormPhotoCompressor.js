@@ -72,7 +72,7 @@ export default function FormPhotoCompressor() {
     <section id="photo-compressor" className="tool-card">
       <div className="tool-heading">
         <span className="eyebrow">Private browser tool</span>
-        <h1>Indian Form Photo Compressor</h1>
+        <h2>Resize a Photo or Signature</h2>
         <p>Prepare upload-ready photos and signatures for Indian forms in three simple steps.</p>
         <div className="trust-row" aria-label="Tool benefits">
           <span><b>110</b> form presets</span><span>No sign-up</span><span>Files stay private</span>

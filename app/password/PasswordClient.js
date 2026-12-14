@@ -1022,15 +1022,13 @@ export default function PasswordGenerator() {
         <div className="pg-hero-content">
           <div className="pg-hero-badge">
             <span className="pg-hero-badge-dot" />
-            crypto.getRandomValues() — Never Math.random()
+            Generated in your browser
           </div>
           <h1>
-            Unbreakable<br />
-            <span className="accent">Passwords.</span><br />
-            Instantly.
+            Password <span className="accent">Generator</span>
           </h1>
           <p className="pg-hero-sub">
-            Cryptographically secure passwords, passphrases & PINs. All generated in your browser — nothing ever leaves your device.
+            Generate a password, passphrase, or PIN in your browser. This browser saves recent results in History.
           </p>
           <a href="#pg-tool" className="pg-hero-cta">
             <span>Start Generating</span>
@@ -1068,7 +1066,7 @@ export default function PasswordGenerator() {
           {/* ── STRENGTH ── */}
           <div className="pg-strength">
             <div className="pg-strength-row">
-              <span className="pg-strength-label">PASSWORD STRENGTH</span>
+              <span className="pg-strength-label">ESTIMATED STRENGTH</span>
               <span className="pg-strength-val" id="pg-strength-val" style={{ color: '#fb923c' }}>Fair</span>
             </div>
             <div className="pg-strength-bar">
@@ -1216,7 +1214,7 @@ export default function PasswordGenerator() {
         <div className="pg-history-inner">
           <div className="pg-history-header">
             <div className="pg-history-title">
-              📋 History
+              📋 History on This Device
               <span className="pg-history-count" id="pg-history-count">0</span>
             </div>
             <button className="pg-history-clear" id="pg-clear-history">Clear All</button>

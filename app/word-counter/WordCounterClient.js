@@ -613,11 +613,11 @@ export default function WordCounterAnalyzer() {
       if (contractions >= 2 || questions >= 1) {
         const reduction = Math.min(12, contractions * 2 + questions * 3);
         score -= reduction;
-        signals.push({ name: 'Human-style markers', found: `${contractions} contractions, ${questions} questions`, impact: 'Low', color: 'var(--green)' });
+        signals.push({ name: 'Contractions and questions', found: `${contractions} contractions, ${questions} questions`, impact: 'Low', color: 'var(--green)' });
       }
 
       const pct = Math.max(0, Math.min(100, Math.round(score)));
-      const verdict = pct >= 65 ? 'Likely AI-Generated' : pct >= 40 ? 'Mixed / Possibly AI' : 'Likely Human-Written';
+      const verdict = pct >= 65 ? 'Many matching patterns' : pct >= 40 ? 'Some matching patterns' : 'Few matching patterns';
       const color = pct >= 65 ? 'var(--red)' : pct >= 40 ? 'var(--yellow)' : 'var(--green)';
       return { score: pct, signals, verdict, color };
     }
@@ -636,10 +636,10 @@ export default function WordCounterAnalyzer() {
               <circle cx="50" cy="50" r="40" fill="none" stroke="${ai.color}" stroke-width="8"
                 stroke-dasharray="${filled} ${circ - filled}" stroke-linecap="round"/>
             </svg>
-            <div class="wc-ai-meter-val" style="color:${ai.color}">${ai.score}%</div>
+            <div class="wc-ai-meter-val" style="color:${ai.color}">${ai.score}/100</div>
           </div>
           <div class="wc-ai-verdict" style="color:${ai.color}">${ai.verdict}</div>
-          <div class="wc-ai-note">Heuristic analysis · Not 100% accurate</div>
+          <div class="wc-ai-note">This score reflects writing patterns. It cannot identify who or what wrote the text.</div>
         </div>
         <div class="wc-signal-list">
           ${ai.signals.map(s => `
@@ -887,7 +887,7 @@ export default function WordCounterAnalyzer() {
           <div className="wc-hero-badge">Live analysis · Browser-based · Free tools. AI features have daily limits.</div>
           <h1>Word Counter Online - Words &amp; Characters</h1>
           <p className="wc-hero-sub">
-            Real-time word count, readability scores, keyword extraction, sentiment analysis, AI detection, and 20 text tools — all in your browser.
+            Count words, estimate reading time, and review readability and writing patterns in your browser.
           </p>
           <div className="wc-hero-actions">
             <a href="#wc-app" className="wc-btn-primary">
@@ -899,7 +899,7 @@ export default function WordCounterAnalyzer() {
             </a>
           </div>
           <div className="wc-hero-pills">
-            {['Word Count','Characters','Readability','Flesch Score','Gunning Fog','Sentiment','AI Detection','Keywords','Find & Replace','Case Converter','Export'].map(p => (
+            {['Word Count','Characters','Readability','Flesch Score','Gunning Fog','Sentiment','Writing Patterns','Keywords','Find & Replace','Case Converter','Export'].map(p => (
               <div key={p} className="wc-hero-pill">{p}</div>
             ))}
           </div>
@@ -973,7 +973,7 @@ export default function WordCounterAnalyzer() {
                     { id: 'readability', label: '📚 Readability' },
                     { id: 'keywords', label: '🔑 Keywords' },
                     { id: 'sentiment', label: '😊 Sentiment' },
-                    { id: 'aidetect', label: '🤖 AI Detect' },
+                    { id: 'aidetect', label: 'Writing Patterns' },
                     { id: 'findreplace', label: '🔍 Find & Replace' },
                     { id: 'tools', label: '🛠 Tools' },
                     { id: 'compare', label: '⇌ Compare' },
@@ -1055,7 +1055,7 @@ export default function WordCounterAnalyzer() {
                     <textarea id="wc-compare-textarea" className="wc-compare-textarea" placeholder="Paste text to compare similarity with your main text above..." />
                     <div id="wc-compare-result-wrap" />
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                      Uses Jaccard similarity — compares word overlap between texts.
+                      Compare the words the two texts share.
                     </div>
                   </div>
                 </div>
@@ -1151,17 +1151,17 @@ export default function WordCounterAnalyzer() {
       <section className="wc-section wc-features-bg" id="wc-features">
         <div className="wc-section-inner">
           <div className="wc-section-label">✦ What&apos;s Inside</div>
-          <h2 className="wc-section-title">Every Writing Metric</h2>
+          <h2 className="wc-section-title">Writing Statistics</h2>
           <p className="wc-section-sub">Count words, check readability, and estimate reading time in your browser.</p>
           <div className="wc-features-grid">
             {[
               { icon: '📊', title: 'Real-Time Counting', desc: 'Words, characters, sentences, paragraphs, lines, unique words, and average word length — all live.' },
               { icon: '📚', title: 'Readability Scores', desc: 'Flesch Reading Ease, F-K Grade, Gunning Fog, Coleman-Liau, ARI — five industry-standard scores.' },
               { icon: '🔑', title: 'Keyword Extraction', desc: 'Top 20 keywords by frequency, with density percentages and visual frequency bars. Stop words excluded.' },
-              { icon: '😊', title: 'Sentiment Analysis', desc: 'Pure JS positive/negative/neutral word detection with score and percentage breakdown.' },
-              { icon: '🤖', title: 'AI Content Detection', desc: 'Heuristic analysis using transition phrase frequency, sentence variance, passive voice ratio, and hedge words.' },
+              { icon: '😊', title: 'Sentiment Analysis', desc: 'Count words from preset positive and negative word lists.' },
+              { icon: '🤖', title: 'Writing Patterns', desc: 'Review signals such as repeated sentence openings, transitions, and sentence length.' },
               { icon: '🛠', title: '20 Text Tools', desc: 'Case converter, text cleaner, reverse text, ROT13, line sorter, duplicate remover, find & replace.' },
-              { icon: '⇌', title: 'Similarity Checker', desc: 'Jaccard similarity comparison between two texts. Find how closely related two pieces of writing are.' },
+              { icon: '⇌', title: 'Similarity Checker', desc: 'Compare two texts by the words they share.' },
               { icon: '⬇', title: 'Export Options', desc: 'Download as .txt, .md, or .html. Export a full analysis report with all stats in one file.' },
             ].map((f, i) => (
               <article key={i} className="wc-feature-card">
