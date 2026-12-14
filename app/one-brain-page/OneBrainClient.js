@@ -2,6 +2,7 @@
 
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import useTilt from '../../components/useTilt';
 
 const OneBrainLightbox = lazy(() => import('./OneBrainLightbox'));
@@ -124,6 +125,9 @@ function DownloadCard({ item, recommended }) {
       <h3><span className="ob-platform-icon" aria-hidden="true">{item.os === 'Linux' ? '◈' : item.os === 'Windows' ? '▦' : '⌘'}</span>{item.name}</h3>
       <span className="ob-version">Latest release</span>
       <p className="ob-size">{item.format}</p>
+      {item.os === 'macOS' && (
+        <p className="ob-size">This build hasn’t been tested on macOS. If you find a bug, please report it through our <Link href="/contact#feedback-form">feedback form</Link>.</p>
+      )}
       <a className="ob-btn primary" href={`${releasesUrl}/latest/download/${item.asset}`}>Download for {item.os}</a>
     </article>
   );
@@ -315,6 +319,7 @@ export default function OneBrainClient() {
         .ob-recommended-label{padding:6px 8px;border-radius:999px;background:rgba(45,212,191,.14);color:#99f6e4;font-size:10px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
         .ob-download-card h3{margin:0;color:#fff;font-size:19px}
         .ob-size{margin:0;color:#aeb9c8;font-size:13px}
+        .ob-size a{color:#99f6e4;text-decoration:underline;text-underline-offset:3px}
         .ob-download-card .ob-btn{width:100%;min-height:52px;margin-top:auto}
         .ob-releases{display:inline-block;margin-top:18px;color:#99f6e4;font-weight:750}
         .ob-install-panel{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);border-radius:18px;padding:22px}

@@ -27,7 +27,7 @@ export default function ContactPage() {
           </a>
         </div>
 
-        <form action="mailto:hello@toolvoid.com" method="post" encType="text/plain" style={{ display: 'grid', gap: '1rem' }}>
+        <form id="feedback-form" action="mailto:hello@toolvoid.com" method="post" encType="text/plain" style={{ display: 'grid', gap: '1rem' }}>
           <div>
             <label htmlFor="name" style={{ display: 'block', marginBottom: '0.45rem', color: 'rgba(255,255,255,.8)' }}>Name</label>
             <input id="name" name="name" type="text" style={{ width: '100%', background: '#0d0f1a', border: '1px solid rgba(255,255,255,.12)', borderRadius: 12, padding: '0.9rem 1rem', color: '#f0f0fa' }} />
